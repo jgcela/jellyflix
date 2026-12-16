@@ -38,3 +38,5 @@
   .viewport { margin-bottom: 0; }
   .row { margin: 0 0 3vw; }
 }
+
+.title{color:var(--text);font-size:clamp(21px,1.46vw,56px);margin-bottom:14px}.strip{grid-auto-columns:clamp(170px,16.39vw,630px);gap:var(--nf-card-gap);scroll-snap-type:x proximity;padding:12px var(--nf-inset) 20px}.cell{scroll-snap-align:start}.viewport{margin-bottom:0}.row{margin-bottom:24px}.arrow{top:12px;bottom:20px;opacity:1;color:var(--hero-white)}
