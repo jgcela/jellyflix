@@ -38,6 +38,7 @@ export default function Login() {
         <button type="submit" disabled={busy}>
           {busy ? <><span className={styles.spinner} aria-hidden="true" />Signing in…</> : 'Sign In'}
         </button>
+      <button type="button" onClick={() => navigate("/demo")} style={{background:"transparent",border:"1px solid #9FABA7"}}>Try Demo — No account needed</button>
       </form>
     </div>
   );
