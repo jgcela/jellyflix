@@ -6,6 +6,7 @@ import { ApiProvider } from './hooks/useApi';
 import './styles/reset.css';
 import './styles/tokens.css';
 
+document.documentElement.dataset.theme = localStorage.getItem('fam-theme') === 'noche' ? 'noche' : 'blanco';
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false } },
 });
