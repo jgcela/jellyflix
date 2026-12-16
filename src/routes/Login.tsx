@@ -27,7 +27,7 @@ export default function Login() {
   return (
     <div className={styles.wrap}>
       <form className={styles.card} onSubmit={onSubmit}>
-        <h1 className={styles.brand}>JELLYFLIX</h1>
+        <h1 className={styles.brand}><img src="/famitenly.svg" alt="Famitenly" /></h1>
         {error && <p className={styles.error}>{error}</p>}
         <label>Username
           <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
