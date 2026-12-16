@@ -1,4 +1,5 @@
 import { createHashRouter } from 'react-router-dom';
+import Demo from './routes/Demo';
 import Login from './routes/Login';
 import Home from './routes/Home';
 import Watch from './routes/Watch';
@@ -7,6 +8,7 @@ import Search from './routes/Search';
 import RequireAuth from './components/common/RequireAuth';
 
 export const router = createHashRouter([
+  { path: '/demo', element: <Demo /> },
   { path: '/login', element: <Login /> },
   { path: '/', element: <RequireAuth><Home /></RequireAuth> },
   { path: '/library/:viewId', element: <RequireAuth><Library /></RequireAuth> },
