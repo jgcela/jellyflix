@@ -17,7 +17,7 @@ export default function TopNav() {
   return (
     <header className={scrolled ? `${styles.nav} ${styles.solid}` : styles.nav}>
       <div className={styles.left}>
-        <span className={styles.logo}>JELLYFLIX</span>
+        <a href="#/" className={styles.logo}><img src="/famitenly.svg" alt="Famitenly home" /></a>
         <nav className={styles.links}>
           <a href="#/" className={location.pathname === '/' ? styles.active : ''}>Home</a>
           {tv && <a href={`#/library/${tv.Id}`} className={isActive(tv.Id) ? styles.active : ''}>TV Shows</a>}
