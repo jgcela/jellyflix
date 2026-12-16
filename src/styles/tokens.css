@@ -12,3 +12,9 @@ html { color-scheme: dark; }
 
 :root { --fam-brand: linear-gradient(100deg,#528199,#7A99A0,#9FABA7); }
 :where(button,a,input):focus-visible { outline: 3px solid #9FABA7; outline-offset: 4px; }
+
+.fam-intro { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: radial-gradient(ellipse at center,#172a33,#080e12 65%); pointer-events: none; animation: fam-fade 2.6s ease both; }
+.fam-intro img { width: min(66vw,540px); height: auto; animation: fam-reveal 2.6s ease both; }
+@keyframes fam-reveal { 0% { opacity:0; transform:scale(.75); filter:blur(10px); } 40% { opacity:1; transform:scale(1); filter:blur(0); } 75% { opacity:1; transform:scale(1.05); } 100% { opacity:0; transform:scale(1.2); } }
+@keyframes fam-fade { 0%,75% { opacity:1; } 100% { opacity:0; } }
+@media(prefers-reduced-motion:reduce) { .fam-intro { display:none; } }
