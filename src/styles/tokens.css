@@ -1,6 +1,6 @@
 :root {
-  --nf-red: #E50914; --nf-red-hover: #F40612; --nf-red-active: #B20710;
-  --nf-bg: #141414; --nf-black: #000; --nf-elevated: #2F2F2F; --nf-elevated-2: #181818;
+  --nf-red: #426E83; --nf-red-hover: #528199; --nf-red-active: #365B6D;
+  --nf-bg: #10191E; --nf-black: #000; --nf-elevated: #26383F; --nf-elevated-2: #18262C;
   --nf-white: #FFF; --nf-grey: #B3B3B3; --nf-muted: #808080; --nf-match: #46D369;
   --nf-scrim: rgba(0,0,0,.7); --nf-outline: rgba(255,255,255,.5);
   --nf-inset: 4vw; --nf-card-gap: 4px; --nf-radius: 4px;
@@ -9,3 +9,6 @@
   --nf-ease: cubic-bezier(.4,0,.2,1);
 }
 html { color-scheme: dark; }
+
+:root { --fam-brand: linear-gradient(100deg,#528199,#7A99A0,#9FABA7); }
+:where(button,a,input):focus-visible { outline: 3px solid #9FABA7; outline-offset: 4px; }
