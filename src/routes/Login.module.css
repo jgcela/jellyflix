@@ -12,3 +12,5 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 .error { color: #f6c343; font-size: 14px; }
+
+.brand img { width: 100%; height:auto; }
