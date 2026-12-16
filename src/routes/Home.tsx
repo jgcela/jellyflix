@@ -36,7 +36,7 @@ export default function Home() {
     () => views.filter((v) => v.CollectionType === 'movies' || v.CollectionType === 'tvshows'),
     [views],
   );
-  const hero = resumeQ.data?.[0] ?? nextUpQ.data?.[0] ?? undefined;
+  const hero = resumeQ.data?.[0] ?? nextUpQ.data?.[0] ?? recentQ.data?.[0] ?? undefined;
 
   const onOpen = (i: BaseItemDto) => setDetail(i);
   const onPlay = (i: BaseItemDto) => navigate(`/watch/${i.Id}`);
@@ -46,13 +46,13 @@ export default function Home() {
       <TopNav />
       {hero && <Billboard item={hero} onPlay={onPlay} onMoreInfo={onOpen} />}
       <div className={styles.rows}>
-        {resumeQ.isLoading ? <RowSkeleton title="Continue Watching" /> : <Row title="Continue Watching" items={resumeQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
+        {resumeQ.isLoading ? <RowSkeleton title="Seguir viendo" /> : <Row title="Seguir viendo" items={resumeQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
         {nextUpQ.isLoading ? <RowSkeleton title="Next Up" /> : <Row title="Next Up" items={nextUpQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
         {hotQ.isLoading ? <RowSkeleton title="Hot right now" /> : <Row title="Hot right now" items={hotQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
-        {recentQ.isLoading ? <RowSkeleton title="Recently added" /> : <Row title="Recently added" items={recentQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
-        <Row title="Saved for later" items={watchlist.items} onOpen={onOpen} onPlay={onPlay} />
+        {recentQ.isLoading ? <RowSkeleton title="Añadido recientemente" /> : <Row title="Añadido recientemente" items={recentQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
+        <Row title="Mi lista" items={watchlist.items} onOpen={onOpen} onPlay={onPlay} />
         {mediaViews.map((v) => <LatestRow key={v.Id} view={v} onOpen={onOpen} onPlay={onPlay} />)}
-        <Row title="Favorites" items={favoritesQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />
+        <Row title="Favoritos" items={favoritesQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />
       </div>
       {detail?.Id && (
         <DetailModal itemId={detail.Id} onClose={() => setDetail(null)} onPlay={onPlay} />
