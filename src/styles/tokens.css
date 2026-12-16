@@ -25,3 +25,7 @@ html { color-scheme: dark; }
 body{background:var(--bg);color:var(--text)}
 :where(button,a,input):focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px;scroll-margin:var(--nf-inset)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+:root{--brand-gradient:linear-gradient(90deg,#598CA2,#ABB5B2);--fam-brand:var(--brand-gradient);--action-radius:999px;--action-height:44px;--action-padding:10px 22px;--action-primary-bg:var(--hero-white);--action-primary-text:var(--brand-ink);--action-secondary-bg:var(--hero-secondary)}
+button{border-radius:var(--action-radius)}
+button[class*="play"],button[class*="info"],button[class*="primary"],button[class*="secondary"],button[type="submit"]{border-radius:var(--action-radius)!important;min-height:var(--action-height);padding:var(--action-padding)}
