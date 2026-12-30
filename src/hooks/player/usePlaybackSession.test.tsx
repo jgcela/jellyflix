@@ -115,20 +115,20 @@ test('a bitrate-only renegotiation does NOT re-send an External subtitle (it ren
   expect(lastCall[3].subtitleStreamIndex).toBeUndefined();
 });
 
-test('currentBitrate is set to the measured bandwidth cap, not the source MediaSource.Bitrate', async () => {
+test('currentBitrate is set to the original quality negotiation cap, not the source MediaSource.Bitrate', async () => {
   fetchPlaybackInfo.mockResolvedValue({ mediaSource: MS, playSessionId: 'ps' });
   const { result } = renderHook(() => usePlaybackSession('ep1', () => 0));
   await waitFor(() => expect(result.current.stream).not.toBeNull());
-  // MS.Bitrate is 25_000_000 (source bitrate); the negotiated cap is the mocked bandwidth, 10_000_000.
+  // MS.Bitrate is 25_000_000 (source bitrate); the initial negotiated cap is 120_000_000.
   // A buggy apply() that sets currentBitrate from ms.Bitrate would clobber this to 25_000_000.
-  expect(result.current.currentBitrate).toBe(10_000_000);
+  expect(result.current.currentBitrate).toBe(120_000_000);
 });
 
 test('renegotiate with maxBitrate persists as currentBitrate (apply no longer clobbers it)', async () => {
   fetchPlaybackInfo.mockResolvedValue({ mediaSource: MS, playSessionId: 'ps' });
   const { result } = renderHook(() => usePlaybackSession('ep1', () => 0));
   await waitFor(() => expect(result.current.stream).not.toBeNull());
-  expect(result.current.currentBitrate).toBe(10_000_000);
+  expect(result.current.currentBitrate).toBe(120_000_000);
   // Renegotiation response still carries the high source Bitrate; only the requested cap should stick.
   fetchPlaybackInfo.mockResolvedValue({ mediaSource: MS, playSessionId: 'ps3' });
   await act(async () => { await result.current.renegotiate({ maxBitrate: 4_000_000, position: 0 }); });
