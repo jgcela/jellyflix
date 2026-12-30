@@ -36,10 +36,10 @@ export default function Home() {
     () => views.filter((v) => v.Id && ['movies', 'tvshows', 'homevideos', 'photos', 'mixed'].includes(v.CollectionType ?? 'mixed')),
     [views],
   );
-  const hero = resumeQ.data?.[0] ?? nextUpQ.data?.[0] ?? recentQ.data?.[0] ?? undefined;
+  const hero = resumeQ.data?.[0] ?? nextUpQ.data?.[0] ?? recentQ.data?.find(i => i.Type !== 'Photo' && i.Type !== 'Audio') ?? undefined;
 
   const onOpen = (i: BaseItemDto) => setDetail(i);
-  const onPlay = (i: BaseItemDto) => navigate(`/watch/${i.Id}`);
+  const onPlay = (i: BaseItemDto) => i.Type === 'Photo' ? setDetail(i) : navigate(`/watch/${i.Id}`);
 
   return (
     <div className={styles.page}>
