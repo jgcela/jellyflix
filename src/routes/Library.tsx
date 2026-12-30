@@ -12,7 +12,13 @@ import { parseParams, toParams, type LibraryQuery } from '../lib/library/query';
 import styles from './Library.module.css';
 
 function itemTypesFor(collectionType?: string | null): string[] {
-  return collectionType === 'tvshows' ? ['Series'] : ['Movie'];
+  switch (collectionType) {
+    case 'tvshows': return ['Series'];
+    case 'movies': return ['Movie'];
+    case 'homevideos': case 'photos': return ['Video', 'Photo'];
+    case 'music': return ['Audio'];
+    default: return ['Movie', 'Series', 'Video', 'Photo', 'Audio'];
+  }
 }
 
 export default function Library() {
