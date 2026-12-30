@@ -13,7 +13,7 @@ export function useFavorites() {
         userId: session.userId,
         isFavorite: true,
         recursive: true,
-        includeItemTypes: [BaseItemKind.Movie, BaseItemKind.Series, BaseItemKind.Episode],
+        includeItemTypes: [BaseItemKind.Movie, BaseItemKind.Series, BaseItemKind.Episode, BaseItemKind.Video, BaseItemKind.Photo],
         sortBy: [ItemSortBy.SortName],
         sortOrder: [SortOrder.Ascending],
         fields: [ItemFields.PrimaryImageAspectRatio, ItemFields.ChildCount],
