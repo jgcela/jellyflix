@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Play, Tv } from 'lucide-react';
 import { useApi } from '../../hooks/useApi';
 import { useItem } from '../../hooks/api/useItem';
-import { getBackdropUrl, getLogoUrl } from '../../lib/jellyfin/images';
+import { getBackdropUrl, getLogoUrl, getCardImageUrl } from '../../lib/jellyfin/images';
 import { formatRuntime, cardTitle, isResumable, playedPercent } from '../../lib/format';
 import EpisodeList from './EpisodeList';
 import ItemActions from '../common/ItemActions';
@@ -31,6 +31,12 @@ export default function DetailModal({
         <button className={styles.close} onClick={onClose} aria-label="Close">✕</button>
         {isLoading || !item ? (
           <div className={styles.loading}>Loading…</div>
+        ) : item.Type === 'Photo' ? (
+          <div style={{padding: '2rem', textAlign: 'center'}}>
+            <h1>{item.Name}</h1>
+            <img src={getCardImageUrl(api, item, {width: 1600}) ?? undefined} alt={item.Name ?? 'Photo'} style={{maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain'}} />
+            <ItemActions item={item} size="md" />
+          </div>
         ) : (
           <>
             <div className={styles.hero}>
