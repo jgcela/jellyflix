@@ -13,7 +13,7 @@ export function useRecentlyAdded() {
       const { data } = await getItemsApi(api).getItems({
         userId: session.userId,
         recursive: true,
-        includeItemTypes: [BaseItemKind.Movie, BaseItemKind.Series, BaseItemKind.Episode],
+        includeItemTypes: [BaseItemKind.Movie, BaseItemKind.Series, BaseItemKind.Episode, BaseItemKind.Video, BaseItemKind.Photo],
         sortBy: [ItemSortBy.DateCreated],
         sortOrder: [SortOrder.Descending],
         limit: 60, // over-fetch: grouping collapses episodes; slice to 20 after
