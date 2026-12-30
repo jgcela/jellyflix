@@ -36,6 +36,7 @@ export function usePlaybackSession(rawItemId: string, getPosition: () => number)
   const msIdRef = useRef<string | undefined>(undefined);
   const startedFor = useRef<string | null>(null);
   const negId = useRef(0);
+  const negotiationBusy = useRef(false);
   // Current audio selection, mirrored for renegotiate's stable closure. A bitrate-only
   // renegotiation (automatic ABR shift) omits audioStreamIndex; without carrying the
   // current selection forward, the server would rebuild the stream with the default
@@ -101,6 +102,9 @@ export function usePlaybackSession(rawItemId: string, getPosition: () => number)
   }, []);
 
   const renegotiate = useCallback(async (p: NegotiateParams & { position: number }) => {
+    if (negotiationBusy.current || !playRef.current.playSessionId) return;
+    negotiationBusy.current = true;
+    try {
     const myId = ++negId.current;
     const { playId, playSessionId } = playRef.current;
     await stopEncoding(api, getDeviceId(), playSessionId);
@@ -114,6 +118,9 @@ export function usePlaybackSession(rawItemId: string, getPosition: () => number)
     if (myId !== negId.current) return; // superseded
     if (p.maxBitrate !== undefined) setCurrentBitrate(p.maxBitrate);
     apply(ms, nps, playId, p.position);
+    } finally {
+      negotiationBusy.current = false;
+    }
   }, [api, userId, apply, preservedSubtitleIndex]);
 
   const setAudioTrack = useCallback(async (index: number) => {
