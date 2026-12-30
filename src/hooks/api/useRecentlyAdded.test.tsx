@@ -24,7 +24,7 @@ test('sorts by DateCreated desc, includes episodes, and groups them', async () =
   const arg = getItems.mock.calls[0][0];
   expect(arg.sortBy).toEqual([ItemSortBy.DateCreated]);
   expect(arg.sortOrder).toEqual([SortOrder.Descending]);
-  expect(arg.includeItemTypes).toEqual([BaseItemKind.Movie, BaseItemKind.Series, BaseItemKind.Episode]);
+  expect(arg.includeItemTypes).toEqual([BaseItemKind.Movie, BaseItemKind.Series, BaseItemKind.Episode, BaseItemKind.Video, BaseItemKind.Photo]);
   expect(arg.recursive).toBe(true);
   // movie + one grouped series card (the two episodes collapse)
   expect(result.current.data).toHaveLength(2);
