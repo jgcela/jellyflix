@@ -25,7 +25,7 @@ test('toSearchItemsArgs searches globally over Movie+Series with searchTerm and 
     { userId: 'U', startIndex: 60, limit: 60 },
   );
   expect(args).toMatchObject({
-    userId: 'U', recursive: true, includeItemTypes: ['Movie', 'Series'],
+    userId: 'U', recursive: true, includeItemTypes: ['Movie', 'Series', 'Video', 'Photo'],
     searchTerm: 'matrix', sortBy: ['PremiereDate'], sortOrder: ['Descending'],
     filters: ['IsUnplayed'], startIndex: 60, limit: 60, enableTotalRecordCount: true,
   });
