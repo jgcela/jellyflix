@@ -10,8 +10,6 @@ export default function TopNav() {
   const { logout } = useAuth();
   const { data: views = [] } = useUserViews();
   const location = useLocation();
-  const movies = views.find((v) => v.CollectionType === 'movies');
-  const tv = views.find((v) => v.CollectionType === 'tvshows');
   const isActive = (id?: string) => id && location.pathname === `/library/${id}`;
 
   return (
@@ -19,14 +17,13 @@ export default function TopNav() {
       <div className={styles.left}>
         <a href="#/" className={styles.logo}><img src="/famitenly.svg" alt="Famitenly home" /></a>
         <nav className={styles.links}>
-          <a href="#/" className={location.pathname === '/' ? styles.active : ''}>Inicio</a>
-          {tv && <a href={`#/library/${tv.Id}`} className={isActive(tv.Id) ? styles.active : ''}>Series</a>}
-          {movies && <a href={`#/library/${movies.Id}`} className={isActive(movies.Id) ? styles.active : ''}>Películas</a>}
+          <a href="#/" className={location.pathname === '/' ? styles.active : ''}>Home</a>
+          {views.filter(v => v.Id).map(v => <a key={v.Id} href={`#/library/${v.Id}`} className={isActive(v.Id) ? styles.active : ''}>{v.CollectionType === 'movies' ? 'Movies' : v.CollectionType === 'tvshows' ? 'TV Shows' : v.Name}</a>)}
         </nav>
       </div>
       <div className={styles.right}>
-        <SearchBox /><button className={styles.logout} onClick={()=>{const next=document.documentElement.dataset.theme==='noche'?'blanco':'noche';document.documentElement.dataset.theme=next;localStorage.setItem('fam-theme',next)}} aria-label="Cambiar tema">◐</button>
-        <button className={styles.logout} onClick={logout}>Salir</button>
+        <SearchBox /><button className={styles.logout} onClick={()=>{const next=document.documentElement.dataset.theme==='noche'?'blanco':'noche';document.documentElement.dataset.theme=next;localStorage.setItem('fam-theme',next)}} aria-label="Change theme">◐</button>
+        <button className={styles.logout} onClick={logout}>Sign out</button>
       </div>
     </header>
   );
