@@ -29,7 +29,7 @@ export function toSearchItemsArgs(
   return {
     userId: ctx.userId,
     recursive: true,
-    includeItemTypes: [BaseItemKind.Movie, BaseItemKind.Series],
+    includeItemTypes: [BaseItemKind.Movie, BaseItemKind.Series, BaseItemKind.Video, BaseItemKind.Photo],
     searchTerm: q.q,
     ...sortStatusArgs(q),
     startIndex: ctx.startIndex,
