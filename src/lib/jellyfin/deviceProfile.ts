@@ -43,6 +43,7 @@ export function buildDeviceProfile(maxBitrate?: number): DeviceProfile {
     MaxStreamingBitrate: maxBitrate ?? 120_000_000,
     MaxStaticBitrate: 100_000_000,
     DirectPlayProfiles: [
+      ...(document.createElement('video').canPlayType('video/quicktime') !== '' || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|CriOS|FxiOS/.test(navigator.userAgent)) ? [{ Container: 'mov', Type: 'Video' as const, VideoCodec: videoCodecs, AudioCodec: audioCodecs }] : []),
       { Container: 'mp4,m4v,mkv,webm', Type: 'Video', VideoCodec: videoCodecs, AudioCodec: audioCodecs },
     ],
     TranscodingProfiles: [
