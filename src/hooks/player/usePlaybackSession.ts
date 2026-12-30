@@ -78,7 +78,10 @@ export function usePlaybackSession(rawItemId: string, getPosition: () => number)
       setBandwidth(bw);
       setCurrentBitrate(bw);
       const { id: playId, startTicks } = await resolvePlayableItem(api, userId, item);
-      const { mediaSource: ms, playSessionId } = await fetchPlaybackInfo(api, userId, playId, { startTicks, maxBitrate: bw });
+      // Negotiate original quality first; a short bandwidth probe must not force 4K transcoding.
+      const originalBitrate = Math.max(120_000_000, bw);
+      const { mediaSource: ms, playSessionId } = await fetchPlaybackInfo(api, userId, playId, { startTicks, maxBitrate: originalBitrate });
+      if (active) setCurrentBitrate(originalBitrate);
       if (!active) return;
       setAudioIndex(defaultAudioIndex(ms));
       setSubtitleIndex(defaultSubtitleIndex(ms));
