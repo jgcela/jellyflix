@@ -28,6 +28,6 @@ test('fetches with searchTerm when q is present', async () => {
   getItems.mockResolvedValue({ data: { Items: [{ Id: 'a', Name: 'A' }], TotalRecordCount: 1, StartIndex: 0 } });
   const { result } = renderHook(() => useSearchItems({ ...base, q: 'matrix' }), { wrapper });
   await waitFor(() => expect(result.current.items).toHaveLength(1));
-  expect(getItems.mock.calls[0][0]).toMatchObject({ searchTerm: 'matrix', includeItemTypes: ['Movie', 'Series'], startIndex: 0 });
+  expect(getItems.mock.calls[0][0]).toMatchObject({ searchTerm: 'matrix', includeItemTypes: ['Movie', 'Series', 'Video', 'Photo'], startIndex: 0 });
   expect(result.current.total).toBe(1);
 });
