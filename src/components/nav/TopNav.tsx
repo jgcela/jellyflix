@@ -1,7 +1,7 @@
 import { useAuth } from '../../hooks/useApi';
 import { useScrolled } from '../common/useScrolled';
 import { useUserViews } from '../../hooks/api/useUserViews';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import SearchBox from './SearchBox';
 import styles from './TopNav.module.css';
 
@@ -15,10 +15,10 @@ export default function TopNav() {
   return (
     <header className={scrolled ? `${styles.nav} ${styles.solid}` : styles.nav}>
       <div className={styles.left}>
-        <a href="#/" className={styles.logo}><img src="/famitenly.svg" alt="Famitenly home" /></a>
+        <Link to="/" className={styles.logo}><img src="/famitenly.svg" alt="Famitenly home" /></Link>
         <nav className={styles.links}>
-          <a href="#/" className={location.pathname === '/' ? styles.active : ''}>Home</a>
-          {views.filter(v => v.Id).map(v => <a key={v.Id} href={`#/library/${v.Id}`} className={isActive(v.Id) ? styles.active : ''}>{v.CollectionType === 'movies' ? 'Movies' : v.CollectionType === 'tvshows' ? 'TV Shows' : v.Name}</a>)}
+          <Link to="/" className={location.pathname === '/' ? styles.active : ''}>Home</Link>
+          {views.filter(v => v.Id).map(v => <Link key={v.Id} to={`/library/${v.Id}`} className={isActive(v.Id) ? styles.active : ''}>{v.CollectionType === 'movies' ? 'Movies' : v.CollectionType === 'tvshows' ? 'TV Shows' : v.Name}</Link>)}
         </nav>
       </div>
       <div className={styles.right}>
