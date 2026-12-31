@@ -19,10 +19,14 @@ export default function VideoPlayer({
 }) {
   const { session: appSession } = useApi();
   const stream = session.stream!;
+  const wrapRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hover, setHover] = useState<{ seconds: number; x: number } | null>(null);
   const engine = useVideoEngine({ src: stream.url, isHls: stream.isHls, startSeconds: stream.startSeconds, onError: (msg) => onError?.(msg) });
   const { videoRef } = engine;
+
+  // Focus the player wrapper on mount so Samsung TV remote key events fire immediately
+  useEffect(() => { wrapRef.current?.focus(); }, []);
 
   const onProgressRef = useRef(onProgress); onProgressRef.current = onProgress;
   useEffect(() => {
@@ -81,7 +85,7 @@ export default function VideoPlayer({
   );
 
   return (
-    <div className={styles.wrap} data-player="true">
+    <div ref={wrapRef} className={styles.wrap} data-player="true" tabIndex={-1}>
       {/* muted is required for autoPlay to work on Tizen/Safari; volume is restored after first play */}
       <video ref={videoRef} className={styles.video} poster={started ? undefined : (poster ?? undefined)} autoPlay playsInline />
       {loading && frameHold && <img className={styles.frameHold} src={frameHold} alt="" />}
