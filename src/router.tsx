@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createHashRouter } from 'react-router-dom';
 import Login from './routes/Login';
+import NotFound from './routes/NotFound';
 import RequireAuth from './components/common/RequireAuth';
 
 const Demo = lazy(() => import('./routes/Demo'));
@@ -26,4 +27,5 @@ export const router = createHashRouter([
   { path: '/detail/:itemId', element: <RequireAuth><S><Detail /></S></RequireAuth> },
   { path: '/photos/:albumId',element: <RequireAuth><S><PhotoAlbum /></S></RequireAuth> },
   { path: '/music/:albumId', element: <RequireAuth><S><MusicAlbum /></S></RequireAuth> },
+  { path: '*',               element: <NotFound /> },
 ]);

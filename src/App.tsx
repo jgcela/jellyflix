@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './router';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
 export default function App() {
   const [intro, setIntro] = useState(
@@ -80,13 +81,13 @@ export default function App() {
   }, []);
 
   return (
-    <>
+    <ErrorBoundary>
       <RouterProvider router={router} />
       {intro && (
         <div className="fam-intro" aria-hidden="true">
           <img src="/famitenly.svg" alt="" />
         </div>
       )}
-    </>
+    </ErrorBoundary>
   );
 }
