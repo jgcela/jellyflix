@@ -31,9 +31,8 @@ export default function EpisodeList({ seriesId, onPlay, onSelect }: {
           const watched = !!ep.UserData?.Played;
           return (
             <li key={ep.Id}>
-              <div className={styles.ep} role="button" tabIndex={0}
-                onClick={() => ep.Id && onSelect(ep.Id)}
-                onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && ep.Id) { e.preventDefault(); onSelect(ep.Id); } }}>
+              <button className={styles.ep}
+                onClick={() => ep.Id && onSelect(ep.Id)}>
                 <span className={styles.idx}>{ep.IndexNumber}</span>
                 <span className={`${styles.thumb} ${watched ? styles.thumbWatched : ''}`}>
                   <Img src={getCardImageUrl(api, ep, { width: 200 })} alt={ep.Name ?? ''} />
@@ -49,7 +48,7 @@ export default function EpisodeList({ seriesId, onPlay, onSelect }: {
                   <span className={styles.epTitle}>{ep.Name} <span className={styles.rt}>{formatRuntime(ep.RunTimeTicks)}</span></span>
                   <span className={styles.overview}>{ep.Overview}</span>
                 </span>
-              </div>
+              </button>
             </li>
           );
         })}

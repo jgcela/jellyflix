@@ -32,15 +32,65 @@ export default function ControlBar({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       ping();
+      // Samsung Tizen remote keycodes + standard keyboard
       switch (e.key) {
-        case ' ': case 'k': e.preventDefault(); engine.togglePlay(); break;
-        case 'ArrowRight': engine.seekBy(10); break;
-        case 'ArrowLeft': engine.seekBy(-10); break;
-        case 'ArrowUp': engine.setVolume(Math.min(1, state.volume + 0.1)); break;
-        case 'ArrowDown': engine.setVolume(Math.max(0, state.volume - 0.1)); break;
-        case 'f': engine.requestFullscreen(); break;
-        case 'm': engine.toggleMute(); break;
-        case 'Escape': onBack(); break;
+        // Play/Pause
+        case ' ':
+        case 'k':
+        case 'MediaPlay':
+        case 'MediaPause':
+        case 'MediaPlayPause':
+          e.preventDefault();
+          e.stopPropagation();
+          engine.togglePlay();
+          break;
+        // Seek forward (→ or FastForward remote button)
+        case 'ArrowRight':
+        case 'MediaFastForward':
+          e.preventDefault();
+          e.stopPropagation();
+          engine.seekBy(10);
+          break;
+        // Seek back (← or Rewind remote button)
+        case 'ArrowLeft':
+        case 'MediaRewind':
+        case 'MediaTrackPrevious':
+          e.preventDefault();
+          e.stopPropagation();
+          engine.seekBy(-10);
+          break;
+        // Volume via remote D-pad up/down — stop propagation so global nav doesn't fire
+        case 'ArrowUp':
+          e.preventDefault();
+          e.stopPropagation();
+          engine.setVolume(Math.min(1, state.volume + 0.1));
+          break;
+        case 'ArrowDown':
+          e.preventDefault();
+          e.stopPropagation();
+          engine.setVolume(Math.max(0, state.volume - 0.1));
+          break;
+        case 'f':
+          engine.requestFullscreen();
+          break;
+        case 'm':
+          engine.toggleMute();
+          break;
+        // Back: standard Escape + Samsung Tizen Return (keyCode 10009)
+        case 'Escape':
+        case 'GoBack':
+        case 'BrowserBack':
+          e.preventDefault();
+          e.stopPropagation();
+          onBack();
+          break;
+        default:
+          // Samsung Tizen numeric keycodes (keyCode only, no key name)
+          if (e.keyCode === 415 || e.keyCode === 10252) { e.preventDefault(); e.stopPropagation(); engine.togglePlay(); }
+          else if (e.keyCode === 19) { e.preventDefault(); e.stopPropagation(); engine.togglePlay(); }
+          else if (e.keyCode === 412) { e.preventDefault(); e.stopPropagation(); engine.seekBy(-10); }
+          else if (e.keyCode === 417) { e.preventDefault(); e.stopPropagation(); engine.seekBy(10); }
+          else if (e.keyCode === 10009 || e.keyCode === 10182) { e.preventDefault(); e.stopPropagation(); onBack(); }
       }
     };
     window.addEventListener('keydown', onKey);

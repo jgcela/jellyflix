@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# build-tizen.sh — Build and optionally install the Famitenly Cinema Tizen app.
+# Usage:
+#   ./tizen/build-tizen.sh                 # build only → tizen/FamitelyCinema.wgt
+#   ./tizen/build-tizen.sh <TV_IP>         # build + connect + install
+#   TIZEN_PROFILE=MyProfile ./tizen/build-tizen.sh   # custom cert profile
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+TIZEN_PROFILE="${TIZEN_PROFILE:-FamitelyCinema}"
+TV_IP="${1:-}"
+
+echo "==> Building web app…"
+cd "$ROOT_DIR"
+npm run build
+
+echo "==> Assembling Tizen project…"
+# Copy built assets into tizen/ (overwrite everything except config.xml, icon.png, *.sh, README.md)
+rsync -av --exclude="config.xml" --exclude="icon.png" --exclude="*.sh" --exclude="README.md" \
+  "$ROOT_DIR/dist/" "$SCRIPT_DIR/"
+
+echo "==> Packaging .wgt…"
+tizen package -t wgt -s "$TIZEN_PROFILE" -- "$SCRIPT_DIR/"
+
+WGT="$SCRIPT_DIR/FamitelyCinema.wgt"
+echo "==> Package created: $WGT"
+
+if [ -n "$TV_IP" ]; then
+  echo "==> Connecting to TV at $TV_IP…"
+  sdb connect "$TV_IP"
+  sleep 2
+  DEVICE=$(sdb devices | grep "$TV_IP" | awk '{print $1}')
+  if [ -z "$DEVICE" ]; then
+    echo "ERROR: Could not find TV device. Check that Developer Mode is enabled on the TV."
+    exit 1
+  fi
+  echo "==> Installing on device $DEVICE…"
+  tizen install -n "$WGT" -t "$DEVICE"
+  echo "==> Done!"
+else
+  echo "==> Tip: run with TV IP to auto-install: ./tizen/build-tizen.sh 10.0.0.X"
+fi

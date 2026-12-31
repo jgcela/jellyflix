@@ -5,6 +5,7 @@ import Home from './routes/Home';
 import Watch from './routes/Watch';
 import Library from './routes/Library';
 import Search from './routes/Search';
+import Detail from './routes/Detail';
 import RequireAuth from './components/common/RequireAuth';
 
 export const router = createHashRouter([
@@ -14,4 +15,5 @@ export const router = createHashRouter([
   { path: '/library/:viewId', element: <RequireAuth><Library /></RequireAuth> },
   { path: '/search', element: <RequireAuth><Search /></RequireAuth> },
   { path: '/watch/:itemId', element: <RequireAuth><Watch /></RequireAuth> },
+  { path: '/detail/:itemId', element: <RequireAuth><Detail /></RequireAuth> },
 ]);
