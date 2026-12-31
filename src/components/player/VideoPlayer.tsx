@@ -81,7 +81,7 @@ export default function VideoPlayer({
   );
 
   return (
-    <div className={styles.wrap}>
+    <div className={styles.wrap} data-player="true">
       {/* muted is required for autoPlay to work on Tizen/Safari; volume is restored after first play */}
       <video ref={videoRef} className={styles.video} poster={started ? undefined : (poster ?? undefined)} autoPlay playsInline />
       {loading && frameHold && <img className={styles.frameHold} src={frameHold} alt="" />}

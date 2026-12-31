@@ -54,6 +54,16 @@ export default function Detail() {
     return <AudioDetail item={item} api={api} onBack={() => navigate(-1)} onPlay={onPlay} />;
   }
 
+  // Albums and collections: redirect to their dedicated gallery pages
+  if (item.Type === 'MusicAlbum' && item.Id) {
+    navigate(`/music/${item.Id}`, { replace: true });
+    return null;
+  }
+  if ((item.Type === 'PhotoAlbum' || item.CollectionType === 'photos') && item.Id) {
+    navigate(`/photos/${item.Id}`, { replace: true });
+    return null;
+  }
+
   const backdrop = getBackdropUrl(api, item, { width: 1920 });
   const logo = getLogoUrl(api, item);
   const { title, subtitle } = cardTitle(item);
