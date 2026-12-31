@@ -14,7 +14,14 @@ TV_IP="${1:-}"
 
 echo "==> Building web app…"
 cd "$ROOT_DIR"
-npm run build
+# VITE_SERVER_URL must point directly at the NAS (the Tizen app has no proxy).
+# Example: VITE_SERVER_URL=http://10.0.0.23 ./tizen/build-tizen.sh
+if [ -z "${VITE_SERVER_URL:-}" ]; then
+  echo "WARNING: VITE_SERVER_URL is not set. The app will try /jf which won't work"
+  echo "         on the TV. Set it to the NAS address, e.g.:"
+  echo "           VITE_SERVER_URL=http://10.0.0.23 ./tizen/build-tizen.sh <TV_IP>"
+fi
+VITE_SERVER_URL="${VITE_SERVER_URL:-}" npm run build
 
 echo "==> Assembling Tizen project…"
 # Copy built assets into tizen/ (overwrite everything except config.xml, icon.png, *.sh, README.md)

@@ -5,7 +5,11 @@ import { createJellyfinApi } from '../lib/jellyfin/api';
 import { authenticate } from '../lib/jellyfin/auth';
 import { clearSession, loadSession, saveSession, type Session } from '../lib/jellyfin/session';
 
-const SERVER_URL = '/jf';
+// In standard deployments the Vite dev-server and nginx both proxy /jf → Jellyfin.
+// For Tizen .wgt packaging (file:// origin, no proxy), set VITE_SERVER_URL to the
+// NAS address before building: VITE_SERVER_URL=http://10.0.0.23 npm run build
+const _base = import.meta.env.VITE_SERVER_URL as string | undefined;
+const SERVER_URL = _base ? _base.replace(/\/$/, '') + '/jf' : '/jf';
 
 type AuthCtx = {
   session: Session | null;
