@@ -28,6 +28,28 @@ echo "==> Assembling Tizen project…"
 rsync -av --exclude="config.xml" --exclude="icon.png" --exclude="*.sh" --exclude="README.md" \
   "$ROOT_DIR/dist/" "$SCRIPT_DIR/"
 
+echo "==> Generating icon.png…"
+ICON="$SCRIPT_DIR/icon.png"
+SVG="$SCRIPT_DIR/famitenly.svg"
+if [ ! -f "$ICON" ]; then
+  if command -v rsvg-convert &>/dev/null; then
+    rsvg-convert -w 512 -h 512 "$SVG" -o "$ICON"
+    echo "    icon.png generated via rsvg-convert"
+  elif command -v inkscape &>/dev/null; then
+    inkscape --export-width=512 --export-height=512 --export-filename="$ICON" "$SVG"
+    echo "    icon.png generated via inkscape"
+  elif command -v convert &>/dev/null; then
+    convert -background none -resize 512x512 "$SVG" "$ICON"
+    echo "    icon.png generated via ImageMagick"
+  else
+    echo "WARNING: No SVG converter found (rsvg-convert, inkscape or convert)."
+    echo "         Create tizen/icon.png manually (512×512 PNG) before packaging."
+    echo "         On macOS: brew install librsvg  then re-run this script."
+  fi
+else
+  echo "    icon.png already exists, skipping"
+fi
+
 echo "==> Packaging .wgt…"
 tizen package -t wgt -s "$TIZEN_PROFILE" -- "$SCRIPT_DIR/"
 

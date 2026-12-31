@@ -19,7 +19,7 @@ export default function Billboard({
   const { title, subtitle } = cardTitle(item);
   return (
     <div className={styles.billboard}>
-      {backdrop && <img className={styles.bg} src={backdrop} alt="" />}
+      {backdrop && <img className={styles.bg} src={backdrop} alt="" fetchPriority="high" decoding="async" />}
       <div className={styles.scrim} />
       <div className={styles.content}>
         {logo
