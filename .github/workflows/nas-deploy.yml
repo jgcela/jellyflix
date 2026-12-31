@@ -1,0 +1,40 @@
+name: Build NAS deployment
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nas-deployment
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Publish tested static files
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=$(mktemp -d)
+          git worktree add --detach "$target" HEAD
+          if git ls-remote --exit-code --heads origin nas-dist >/dev/null; then
+            git fetch origin nas-dist
+            git -C "$target" switch -C nas-dist origin/nas-dist
+          else
+            git -C "$target" switch --orphan nas-dist
+          fi
+          git -C "$target" rm -rf --ignore-unmatch .
+          cp -a dist/. "$target/"
+          printf '%s\n' "$GITHUB_SHA" > "$target/deployed-commit.txt"
+          git -C "$target" add -A
+          git -C "$target" -c user.name='Famitenly CI' -c user.email='actions@users.noreply.github.com' commit -m "Build $GITHUB_SHA"
+          git -C "$target" push origin HEAD:refs/heads/nas-dist
