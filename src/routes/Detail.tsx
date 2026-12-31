@@ -178,12 +178,3 @@ function AudioDetail({ item, api, onBack, onPlay }: {
     </div>
   );
 }
-
-export function DetailLink({ item, children }: { item: BaseItemDto; children?: React.ReactNode }) {
-  const navigate = useNavigate();
-  return (
-    <span onClick={() => navigate(`/detail/${item.Id}`)} style={{ cursor: 'pointer' }}>
-      {children ?? item.Name}
-    </span>
-  );
-}
