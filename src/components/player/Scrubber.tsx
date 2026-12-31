@@ -24,10 +24,19 @@ export default function Scrubber({
       aria-valuemin={0}
       aria-valuemax={Math.round(duration)}
       aria-valuenow={Math.round(currentTime)}
+      aria-valuetext={`${Math.round(currentTime)} of ${Math.round(duration)} seconds`}
       tabIndex={0}
       onPointerDown={(e) => { const { f } = at(e.clientX); onScrub(fractionToTime(f, duration)); }}
       onPointerMove={(e) => { const { f, x } = at(e.clientX); onHover({ seconds: fractionToTime(f, duration), x }); }}
       onPointerLeave={() => onHover(null)}
+      onKeyDown={(e) => {
+        if (!duration) return;
+        const step = e.shiftKey ? 60 : 10;
+        if (e.key === 'ArrowRight' || e.keyCode === 417) { e.preventDefault(); e.stopPropagation(); onScrub(Math.min(duration, currentTime + step)); }
+        else if (e.key === 'ArrowLeft' || e.keyCode === 412) { e.preventDefault(); e.stopPropagation(); onScrub(Math.max(0, currentTime - step)); }
+        else if (e.key === 'Home') { e.preventDefault(); onScrub(0); }
+        else if (e.key === 'End') { e.preventDefault(); onScrub(duration); }
+      }}
     >
       <div className={styles.track} />
       <div className={styles.buffered} style={{ width: `${pct(bufferedEnd)}%` }} />

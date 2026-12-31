@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AudioTrack, SubtitleTrack } from '../../lib/jellyfin/mediaStreams';
 import styles from './TrackMenu.module.css';
 
@@ -11,16 +11,37 @@ export default function TrackMenu({
   onOpenChange: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
   const toggle = () => { const n = !open; setOpen(n); onOpenChange(n); };
-  // Close the menu when a track is picked so it's obvious the choice registered.
-  const close = () => { setOpen(false); onOpenChange(false); };
+  const close = () => { setOpen(false); onOpenChange(false); toggleRef.current?.focus(); };
   const pickAudio = (index: number) => { onAudio(index); close(); };
   const pickSubtitle = (index: number | null) => { onSubtitle(index); close(); };
+
+  // Auto-focus first item in panel when it opens
+  useEffect(() => {
+    if (open) {
+      const first = panelRef.current?.querySelector<HTMLElement>('button');
+      first?.focus();
+    }
+  }, [open]);
+
+  // Close on Escape / Samsung Return key
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.keyCode === 10009) { e.preventDefault(); e.stopPropagation(); close(); }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className={styles.wrap}>
-      <button onClick={toggle} aria-label="Audio and subtitles" aria-expanded={open}>💬</button>
+      <button ref={toggleRef} onClick={toggle} aria-label="Audio and subtitles" aria-expanded={open} aria-haspopup="true">💬</button>
       {open && (
-        <div className={styles.panel} role="menu">
+        <div ref={panelRef} className={styles.panel} role="dialog" aria-label="Track selection">
           <div className={styles.col}>
             <h4>Audio</h4>
             {audioTracks.map((t) => (

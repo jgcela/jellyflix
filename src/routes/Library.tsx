@@ -1,10 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client';
 import TopNav from '../components/nav/TopNav';
 import FilterBar from '../components/library/FilterBar';
 import PosterGrid from '../components/library/PosterGrid';
-import DetailModal from '../components/detail/DetailModal';
 import { useUserViews } from '../hooks/api/useUserViews';
 import { useLibraryItems } from '../hooks/api/useLibraryItems';
 import { useLibraryFilters } from '../hooks/api/useLibraryFilters';
@@ -33,11 +32,9 @@ export default function Library() {
 
   const { items, total, fetchNextPage, hasNextPage, isLoading } = useLibraryItems(query, viewCtx);
   const { genres, decades } = useLibraryFilters(viewCtx);
-  const [detail, setDetail] = useState<BaseItemDto | null>(null);
 
   const onChange = useCallback((q: LibraryQuery) => { setSearchParams(toParams(q)); window.scrollTo({ top: 0 }); }, [setSearchParams]);
-  const onOpen = useCallback((i: BaseItemDto) => setDetail(i), []);
-  const onPlay = useCallback((i: BaseItemDto) => navigate(`/watch/${i.Id}`), [navigate]);
+  const onOpen = useCallback((i: BaseItemDto) => navigate(`/detail/${i.Id}`), [navigate]);
 
   return (
     <div className={styles.page}>
@@ -47,7 +44,6 @@ export default function Library() {
         <FilterBar query={query} genres={genres} decades={decades} total={total} onChange={onChange} />
         <PosterGrid items={items} loading={isLoading} onOpen={onOpen} onLoadMore={fetchNextPage} hasMore={hasNextPage} />
       </div>
-      {detail?.Id && <DetailModal itemId={detail.Id} onClose={() => setDetail(null)} onPlay={onPlay} />}
     </div>
   );
 }

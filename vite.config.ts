@@ -15,6 +15,19 @@ const ALLOWED_HOSTS: true | string[] | undefined =
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router')) return 'vendor-react';
+          if (id.includes('node_modules/@jellyfin')) return 'vendor-jellyfin';
+          if (id.includes('node_modules/@tanstack')) return 'vendor-query';
+          if (id.includes('node_modules/hls.js')) return 'vendor-hls';
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     ...(ALLOWED_HOSTS ? { allowedHosts: ALLOWED_HOSTS } : {}),
     proxy: {

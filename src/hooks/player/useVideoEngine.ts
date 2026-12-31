@@ -91,7 +91,16 @@ export function useVideoEngine(opts: { src: string; isHls: boolean; startSeconds
   const seekBy = useCallback((d: number) => { const v = videoRef.current; if (v) v.currentTime = Math.max(0, Math.min(v.duration || Infinity, v.currentTime + d)); }, []);
   const setVolume = useCallback((val: number) => { const v = videoRef.current; if (v) { v.volume = Math.max(0, Math.min(1, val)); v.muted = val === 0; } }, []);
   const toggleMute = useCallback(() => { const v = videoRef.current; if (v) v.muted = !v.muted; }, []);
-  const requestFullscreen = useCallback(() => { const v = videoRef.current; if (!v) return; const el = v.parentElement ?? v; if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); else void el.requestFullscreen?.().catch(() => {}); }, []);
+  const requestFullscreen = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (document.fullscreenElement) { void document.exitFullscreen().catch(() => {}); return; }
+    // Tizen requires requestFullscreen on document.documentElement; fall back to wrapper or video
+    const target = (document.documentElement as HTMLElement & { requestFullscreen?: () => Promise<void> }).requestFullscreen
+      ? document.documentElement
+      : (v.parentElement ?? v);
+    void (target as HTMLElement).requestFullscreen?.().catch(() => {});
+  }, []);
 
   return { videoRef: videoRef as React.RefObject<HTMLVideoElement>, state, play, pause, togglePlay, seek, seekBy, setVolume, toggleMute, requestFullscreen };
 }

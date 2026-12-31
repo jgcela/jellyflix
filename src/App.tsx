@@ -3,8 +3,90 @@ import { RouterProvider } from 'react-router-dom';
 import { router } from './router';
 
 export default function App() {
-  const [intro, setIntro] = useState(() => !sessionStorage.getItem('fam-intro-seen') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => { if (!intro) return; sessionStorage.setItem('fam-intro-seen', '1'); const timer = window.setTimeout(() => setIntro(false), 2600); return () => window.clearTimeout(timer); }, [intro]);
-  useEffect(()=>{const handler=(e:KeyboardEvent)=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLVideoElement)return;const nodes=Array.from(document.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,[tabindex="0"]')).filter(n=>n.getClientRects().length>0);const active=document.activeElement as HTMLElement;if(!nodes.includes(active)){nodes[0]?.focus();e.preventDefault();return}const a=active.getBoundingClientRect();const x=a.left+a.width/2,y=a.top+a.height/2;const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';const sign=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;let best:HTMLElement|undefined;let score=Infinity;for(const n of nodes){if(n===active)continue;const b=n.getBoundingClientRect();const dx=b.left+b.width/2-x,dy=b.top+b.height/2-y;const primary=(horizontal?dx:dy)*sign,secondary=Math.abs(horizontal?dy:dx);if(primary<=5)continue;const cost=primary+secondary*4;if(cost<score){score=cost;best=n}}if(best){e.preventDefault();best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest'})}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[]);
-  return <><RouterProvider router={router} />{intro && <div className="fam-intro" aria-hidden="true"><img src="/famitenly.svg" alt="" /></div>}</>;
+  const [intro, setIntro] = useState(
+    () => !sessionStorage.getItem('fam-intro-seen') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  useEffect(() => {
+    if (!intro) return;
+    sessionStorage.setItem('fam-intro-seen', '1');
+    const timer = window.setTimeout(() => setIntro(false), 2600);
+    return () => window.clearTimeout(timer);
+  }, [intro]);
+
+  // Spatial D-pad navigation for TV remote and keyboard
+  useEffect(() => {
+    const ARROW_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+    // Samsung Tizen remote keycodes that map to arrow keys
+    const SAMSUNG_ARROW: Record<number, string> = { 38: 'ArrowUp', 40: 'ArrowDown', 37: 'ArrowLeft', 39: 'ArrowRight' };
+
+    const handler = (e: KeyboardEvent) => {
+      const key = ARROW_KEYS.has(e.key) ? e.key : SAMSUNG_ARROW[e.keyCode];
+      if (!key) return;
+
+      // Let ControlBar / Scrubber handle arrows when player is active
+      const target = e.target as HTMLElement;
+      if (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLVideoElement ||
+        target.closest('[data-player]')
+      ) return;
+
+      const nodes = Array.from(
+        document.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],[tabindex="0"]:not([tabindex="-1"])'),
+      ).filter((n) => {
+        const r = n.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+
+      const active = document.activeElement as HTMLElement;
+      if (!nodes.includes(active)) {
+        nodes[0]?.focus();
+        e.preventDefault();
+        return;
+      }
+
+      const a = active.getBoundingClientRect();
+      const cx = a.left + a.width / 2;
+      const cy = a.top + a.height / 2;
+      const horizontal = key === 'ArrowLeft' || key === 'ArrowRight';
+      const sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
+
+      let best: HTMLElement | undefined;
+      let bestScore = Infinity;
+      for (const n of nodes) {
+        if (n === active) continue;
+        const b = n.getBoundingClientRect();
+        const dx = b.left + b.width / 2 - cx;
+        const dy = b.top + b.height / 2 - cy;
+        const primary = (horizontal ? dx : dy) * sign;
+        const secondary = Math.abs(horizontal ? dy : dx);
+        if (primary <= 2) continue;
+        // Weight: prefer items mostly in line (secondary penalty smaller at 2× vs 4×)
+        const score = primary + secondary * 2;
+        if (score < bestScore) { bestScore = score; best = n; }
+      }
+
+      if (best) {
+        e.preventDefault();
+        best.focus({ preventScroll: true });
+        best.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
+  return (
+    <>
+      <RouterProvider router={router} />
+      {intro && (
+        <div className="fam-intro" aria-hidden="true">
+          <img src="/famitenly.svg" alt="" />
+        </div>
+      )}
+    </>
+  );
 }

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://famitenly.local/cinema"
+        version="1.0.0"
+        viewmodes="maximized">
+
+  <tizen:application id="FamitelyCinema.app"
+                     package="FamitelyCinema"
+                     required_version="4.0" />
+
+  <content src="index.html" />
+
+  <name>Famitenly Cinema</name>
+  <description>Family media centre powered by Jellyfin.</description>
+
+  <!-- Icon: replace icon.png with a 512×512 PNG -->
+  <icon src="icon.png" />
+
+  <!-- Samsung TV features -->
+  <feature name="http://tizen.org/feature/screen.size.large" required="false" />
+
+  <tizen:privilege name="http://tizen.org/privilege/internet" />
+  <tizen:privilege name="http://tizen.org/privilege/filesystem.read" />
+
+  <!-- Allow the Jellyfin backend on the local network -->
+  <access origin="*" subdomains="true" />
+
+  <tizen:metadata key="http://samsung.com/tv/metadata/display/aspect_ratio" value="16:9" />
+
+  <!-- Samsung TV version requirements -->
+  <tizen:profile name="tv" />
+  <tizen:app-control>
+    <tizen:src name="index.html" />
+    <tizen:operation name="http://tizen.org/appcontrol/operation/main" />
+  </tizen:app-control>
+
+  <!-- Enable remote key support -->
+  <tizen:setting screen-orientation="landscape"
+                 install-location="auto"
+                 hwkey-event="enable" />
+
+</widget>

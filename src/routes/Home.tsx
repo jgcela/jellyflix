@@ -1,11 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client';
 import TopNav from '../components/nav/TopNav';
 import Billboard from '../components/home/Billboard';
 import Row from '../components/row/Row';
 import RowSkeleton from '../components/common/RowSkeleton';
-import DetailModal from '../components/detail/DetailModal';
 import { useUserViews } from '../hooks/api/useUserViews';
 import { useResumeItems } from '../hooks/api/useResumeItems';
 import { useNextUp } from '../hooks/api/useNextUp';
@@ -30,7 +29,6 @@ export default function Home() {
   const watchlist = useWatchlist();
   const hotQ = useHotNow();
   const recentQ = useRecentlyAdded();
-  const [detail, setDetail] = useState<BaseItemDto | null>(null); // Task 13 renders DetailModal from this
 
   const mediaViews = useMemo(
     () => views.filter((v) => v.Id && ['movies', 'tvshows', 'homevideos', 'photos', 'mixed'].includes(v.CollectionType ?? 'mixed')),
@@ -38,8 +36,8 @@ export default function Home() {
   );
   const hero = resumeQ.data?.[0] ?? nextUpQ.data?.[0] ?? recentQ.data?.find(i => i.Type !== 'Photo' && i.Type !== 'Audio') ?? undefined;
 
-  const onOpen = (i: BaseItemDto) => setDetail(i);
-  const onPlay = (i: BaseItemDto) => i.Type === 'Photo' ? setDetail(i) : navigate(`/watch/${i.Id}`);
+  const onOpen = (i: BaseItemDto) => navigate(`/detail/${i.Id}`);
+  const onPlay = (i: BaseItemDto) => i.Type === 'Photo' ? navigate(`/detail/${i.Id}`) : navigate(`/watch/${i.Id}`);
 
   return (
     <div className={styles.page}>
@@ -54,9 +52,6 @@ export default function Home() {
         {mediaViews.map((v) => <LatestRow key={v.Id} view={v} onOpen={onOpen} onPlay={onPlay} />)}
         <Row title="Favorites" items={favoritesQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />
       </div>
-      {detail?.Id && (
-        <DetailModal itemId={detail.Id} onClose={() => setDetail(null)} onPlay={onPlay} />
-      )}
     </div>
   );
 }

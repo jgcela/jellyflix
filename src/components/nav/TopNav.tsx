@@ -17,8 +17,8 @@ export default function TopNav() {
       <div className={styles.left}>
         <Link to="/" className={styles.logo}><img src="/famitenly.svg" alt="Famitenly home" /></Link>
         <nav className={styles.links}>
-          <Link to="/" className={location.pathname === '/' ? styles.active : ''}>Home</Link>
-          {views.filter(v => v.Id).map(v => <Link key={v.Id} to={`/library/${v.Id}`} className={isActive(v.Id) ? styles.active : ''}>{v.CollectionType === 'movies' ? 'Movies' : v.CollectionType === 'tvshows' ? 'TV Shows' : v.Name}</Link>)}
+          <Link to="/" className={location.pathname === '/' ? styles.active : ''} aria-current={location.pathname === '/' ? 'page' : undefined}>Home</Link>
+          {views.filter(v => v.Id).map(v => <Link key={v.Id} to={`/library/${v.Id}`} className={isActive(v.Id) ? styles.active : ''} aria-current={isActive(v.Id) ? 'page' : undefined}>{v.CollectionType === 'movies' ? 'Movies' : v.CollectionType === 'tvshows' ? 'TV Shows' : v.Name}</Link>)}
         </nav>
       </div>
       <div className={styles.right}>
