@@ -38,7 +38,7 @@ export default function App() {
         document.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled):not([type="hidden"]):not([tabindex="-1"]),textarea:not(:disabled):not([tabindex="-1"]),[tabindex="0"]:not([tabindex="-1"])'),
       ).filter((n) => {
         const r = n.getBoundingClientRect();
-        return r.width > 0 && r.height > 0;
+        return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden';
       });
 
       const active = document.activeElement as HTMLElement;
@@ -46,6 +46,20 @@ export default function App() {
         nodes[0]?.focus();
         e.preventDefault();
         return;
+      }
+
+      if (/Tizen|SMART-TV/i.test(navigator.userAgent) && active.matches('[data-tv-card]') && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+        const strip = active.closest('ul');
+        if (strip) {
+          const cards = Array.from(strip.querySelectorAll<HTMLElement>('[data-tv-card]'));
+          const next = cards[cards.indexOf(active) + (key === 'ArrowRight' ? 1 : -1)];
+          e.preventDefault();
+          if (next) {
+            next.focus({ preventScroll: true });
+            next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
+          return;
+        }
       }
 
       const a = active.getBoundingClientRect();
