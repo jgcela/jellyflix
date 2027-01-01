@@ -11,6 +11,7 @@ import styles from './PreviewCard.module.css';
 export default function PreviewCard({
   item, onOpen, onPlay,
 }: { item: BaseItemDto; onOpen: (i: BaseItemDto) => void; onPlay: (i: BaseItemDto) => void }) {
+  const isTV = /Tizen|SMART-TV/i.test(navigator.userAgent);
   const { api } = useApi();
   const src = getCardImageUrl(api, item, { width: 400 });
   const { title, subtitle } = cardTitle(item);
@@ -22,7 +23,7 @@ export default function PreviewCard({
   const meta = [episodeCode(item), ...cardMeta(item)].filter(Boolean);
   return (
     <div className={styles.card}>
-      <button className={styles.art} onClick={() => onOpen(item)} aria-label={fullLabel}>
+      <button data-tv-card className={styles.art} onClick={() => onOpen(item)} aria-label={fullLabel}>
         <Img src={src} alt={fullLabel} />
         {!src && <span className={styles.fallbackTitle}>{title}</span>}
         <div className={styles.info}>
@@ -31,7 +32,7 @@ export default function PreviewCard({
         </div>
         <ProgressBar percent={playedPercent(item)} />
       </button>
-      <div className={styles.panel}>
+      {!isTV && <div className={styles.panel}>
         <div className={styles.actions}>
           <button className={styles.play} onClick={() => onPlay(item)} aria-label={`Play ${fullLabel}`} title="Play">
             <Play size={18} fill="currentColor" strokeWidth={0} />
@@ -41,7 +42,7 @@ export default function PreviewCard({
           </button>
           <ItemActions item={item} size="sm" />
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
