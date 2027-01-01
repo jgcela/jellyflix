@@ -1,6 +1,7 @@
-.actions { display: inline-flex; gap: 8px; }
-.btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--nf-outline); background: rgba(20,20,20,.7); color: #fff; display: grid; place-items: center; font-size: 15px; }
-.btn:hover { border-color: #fff; background: rgba(40,40,40,.9); }
-.sm .btn { width: 30px; height: 30px; font-size: 13px; }
-.on { border-color: var(--nf-red); color: var(--nf-red); }
-.fav { border-color: var(--nf-red); color: var(--nf-red); }
+/* Dark discs with white icons read on artwork and on both themes. */
+.actions { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.btn { width: 44px; height: 44px; min-height: 0; border-radius: 50%; border: 1px solid var(--media-border); background: var(--media-control); color: var(--media-text); display: grid; place-items: center; transition: background-color var(--fast) var(--ease); }
+.btn:hover { background: var(--media-control-hover); }
+.sm { gap: 4px; }
+.sm .btn { width: 32px; height: 32px; }
+.on, .on:hover { background: var(--media-text); color: var(--brand-ink); border-color: var(--brand-ink); }

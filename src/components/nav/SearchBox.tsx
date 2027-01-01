@@ -46,7 +46,7 @@ export default function SearchBox() {
 
   return (
     <div className={`${styles.box} ${open ? styles.open : ''}`}>
-      <button className={styles.icon} aria-label="Search" onClick={() => setOpen((o) => !o)}>
+      <button className={styles.icon} aria-label="Search" title="Search" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Search size={20} />
       </button>
       {open && (
@@ -54,8 +54,12 @@ export default function SearchBox() {
           ref={inputRef}
           className={styles.input}
           type="text"
+          name="q"
+          enterKeyHint="search"
+          autoComplete="off"
+          spellCheck={false}
           aria-label="Search movies and shows"
-          placeholder="Titles, genres…"
+          placeholder="Search"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Escape') close(); }}

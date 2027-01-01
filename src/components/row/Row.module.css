@@ -1,42 +1,13 @@
-.row { margin: 0 0 1vw; }
-.title { font-size: clamp(14px, 1.4vw, 24px); font-weight: 700; color: #e5e5e5; padding: 0 var(--nf-inset); margin-bottom: 8px; }
-.strip {
-  --cards: 6;
-  display: grid; grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 2 * var(--nf-inset) - 5 * var(--nf-card-gap)) / var(--cards));
-  gap: var(--nf-card-gap);
-  /* Vertical padding gives the hover-expand (scale + info panel) room to grow
-     without being clipped: overflow clips at the padding box, so content inside
-     the padding stays visible. The horizontal --nf-inset padding already
-     contains the card's sideways growth for the same reason. */
-  padding: 28px var(--nf-inset) 220px;
-  /* overflow-x:auto alone forces overflow-y to `auto`, making the tall bottom
-     padding vertically scrollable (a wheel gesture over a row scrolls into empty
-     space instead of the page). Pin overflow-y:hidden — it stops vertical
-     scrolling but still SHOWS the hover-expand content within the padding box. */
-  overflow-x: auto; overflow-y: hidden; scroll-behavior: smooth;
-  scrollbar-width: none;
-}
+.row { margin-bottom: 24px; }
+.title { padding: 0 var(--inset); margin-bottom: 4px; font-size: clamp(20px, 1.46vw, 56px); }
+.viewport { position: relative; }
+/* The vertical padding keeps the focus ring inside the scroll container's clip. */
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(170px, 16.39vw, 630px); gap: var(--card-gap); padding: 12px var(--inset) 20px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--inset); scrollbar-width: none; }
+.posters { grid-auto-columns: clamp(132px, 12vw, 460px); }
 .strip::-webkit-scrollbar { display: none; }
-@media (max-width: 1400px) { .strip { --cards: 5; } }
-@media (max-width: 1100px) { .strip { --cards: 4; } }
-@media (max-width: 800px)  { .strip { --cards: 3; } }
-@media (max-width: 500px)  { .strip { --cards: 2; } }
-/* Reclaim most of the strip's bottom padding so rows aren't spaced far apart;
-   on hover the info panel simply overlaps the row below (Netflix behaviour). */
-.viewport { position: relative; margin-bottom: -200px; }
-.arrow { position: absolute; top: 28px; bottom: 220px; width: var(--nf-inset); z-index: 30; font-size: 2rem; color: #fff;
-  opacity: 0; transition: opacity .2s ease; }
-.viewport:hover .arrow { opacity: 1; }
-.left { left: 0; background: linear-gradient(90deg, rgba(0,0,0,.7), transparent); }
-.right { right: 0; background: linear-gradient(270deg, rgba(0,0,0,.7), transparent); }
-.cell { overflow: visible; }
-@media (max-width: 800px) {
-  .arrow { display: none; }
-  /* No hover on touch: drop the extra vertical room so rows pack normally. */
-  .strip { padding: 0 var(--nf-inset); }
-  .viewport { margin-bottom: 0; }
-  .row { margin: 0 0 3vw; }
-}
-
-.title{color:var(--text);font-size:clamp(21px,1.46vw,56px);margin-bottom:14px}.strip{grid-auto-columns:clamp(170px,16.39vw,630px);gap:var(--nf-card-gap);scroll-snap-type:x proximity;padding:12px var(--nf-inset) 20px}.cell{scroll-snap-align:start}.viewport{margin-bottom:0}.row{margin-bottom:24px}.arrow{top:12px;bottom:20px;opacity:1;color:var(--hero-white)}
+.cell { scroll-snap-align: start; min-width: 0; }
+.arrow { position: absolute; top: calc(50% - 4px); z-index: 2; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow-float); transition: background-color var(--fast) var(--ease); }
+.arrow:hover { background: var(--surface-hover); }
+.left { left: max(8px, calc(var(--inset) - 22px)); }
+.right { right: max(8px, calc(var(--inset) - 22px)); }
+@media (hover: none) { .arrow { display: none; } }

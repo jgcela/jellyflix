@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { fractionToTime, pointerFraction } from '../../lib/player/scrubber';
+import { formatTime } from '../../lib/format';
 import styles from './Scrubber.module.css';
 
 export default function Scrubber({
@@ -24,7 +25,7 @@ export default function Scrubber({
       aria-valuemin={0}
       aria-valuemax={Math.round(duration)}
       aria-valuenow={Math.round(currentTime)}
-      aria-valuetext={`${Math.round(currentTime)} of ${Math.round(duration)} seconds`}
+      aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
       tabIndex={0}
       onPointerDown={(e) => { const { f } = at(e.clientX); onScrub(fractionToTime(f, duration)); }}
       onPointerMove={(e) => { const { f, x } = at(e.clientX); onHover({ seconds: fractionToTime(f, duration), x }); }}

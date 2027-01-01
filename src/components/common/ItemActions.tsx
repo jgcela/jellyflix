@@ -54,11 +54,11 @@ export default function ItemActions({ item, size = 'md' }: { item: BaseItemDto; 
   const watchLabel = played ? 'Mark unwatched' : 'Mark watched';
   return (
     <div className={`${styles.actions} ${size === 'sm' ? styles.sm : ''}`}>
-      <button className={styles.btn} aria-label={savedLabel} title={savedLabel}
+      <button className={`${styles.btn} ${saved ? styles.on : ''}`} aria-label={savedLabel} title={savedLabel}
         onClick={(e) => { stop(e); onSave(); }}>
         {saved ? <Check size={iconSize} /> : <Plus size={iconSize} />}
       </button>
-      <button className={`${styles.btn} ${fav ? styles.fav : ''}`} aria-label={favLabel} title={favLabel}
+      <button className={`${styles.btn} ${fav ? styles.on : ''}`} aria-label={favLabel} title={favLabel}
         onClick={(e) => { stop(e); onFav(); }}>
         <Heart size={iconSize} fill={fav ? 'currentColor' : 'none'} />
       </button>

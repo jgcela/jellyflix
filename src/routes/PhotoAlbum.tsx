@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Image, Play, X } from 'lucide-react';
 import { useApi } from '../hooks/useApi';
 import { useItem } from '../hooks/api/useItem';
 import { useInfiniteItems } from '../hooks/api/useInfiniteItems';
@@ -15,6 +15,7 @@ export default function PhotoAlbum() {
   const { api, session } = useApi();
   const { data: album } = useItem(albumId);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   const { items: photos, fetchNextPage, hasNextPage, isLoading } = useInfiniteItems({
     queryKey: ['photoAlbum', albumId, session.userId],
@@ -56,34 +57,42 @@ export default function PhotoAlbum() {
     // For videos, navigate to watch instead of lightbox
     const item = photos[idx];
     if (item?.Type === 'Video') { navigate(`/watch/${item.Id}`); return; }
+    openerRef.current = document.activeElement as HTMLElement | null;
     setLightboxIdx(idx);
   }, [photos, navigate]);
+
+  // Return focus to the photo that opened the viewer.
+  useEffect(() => {
+    if (lightboxIdx === null) { openerRef.current?.focus(); openerRef.current = null; }
+  }, [lightboxIdx]);
 
   const title = album?.Name ?? 'Photos';
 
   return (
     <div className={styles.page}>
-      <TopNav />
-      <div className={styles.header}>
-        <button className={styles.backBtn} onClick={() => navigate(-1)} aria-label="Go back">
-          <ChevronLeft size={20} /> Back
-        </button>
-        <h1 className={styles.title}>{title}</h1>
-        {photos.length > 0 && <span className={styles.count}>{photos.length} items</span>}
-      </div>
-
-      {isLoading && photos.length === 0 ? (
-        <div className={styles.grid}>
-          {Array.from({ length: 24 }).map((_, i) => <div key={i} className={styles.skeleton} />)}
+      <div inert={lightboxIdx !== null}>
+        <TopNav />
+        <div className={styles.header}>
+          <button className={styles.backBtn} onClick={() => navigate(-1)}>
+            <ChevronLeft size={20} /> Back
+          </button>
+          <h1 className={styles.title}>{title}</h1>
+          {photos.length > 0 && <span className={styles.count}>{photos.length} {photos.length === 1 ? 'item' : 'items'}</span>}
         </div>
-      ) : (
-        <ul className={styles.grid} role="list">
-          {photos.map((photo, idx) => (
-            <PhotoTile key={photo.Id} item={photo} api={api} index={idx} onOpen={openLightbox} />
-          ))}
-        </ul>
-      )}
-      <div ref={sentinelRef} style={{ height: 1 }} aria-hidden />
+
+        {isLoading && photos.length === 0 ? (
+          <div className={styles.grid}>
+            {Array.from({ length: 24 }).map((_, i) => <div key={i} className={styles.skeleton} />)}
+          </div>
+        ) : (
+          <ul className={styles.grid} role="list">
+            {photos.map((photo, idx) => (
+              <PhotoTile key={photo.Id} item={photo} api={api} index={idx} onOpen={openLightbox} />
+            ))}
+          </ul>
+        )}
+        <div ref={sentinelRef} style={{ height: 1 }} aria-hidden />
+      </div>
 
       {lightboxIdx !== null && (
         <Lightbox
@@ -112,10 +121,9 @@ function PhotoTile({ item, api, index, onOpen }: {
         {src ? (
           <img src={src} alt={label} className={styles.tileImg} loading="lazy" />
         ) : (
-          <span className={styles.tileFallback}>{isVideo ? '▶' : '📷'}</span>
+          <span className={styles.tileFallback}>{isVideo ? <Play size={28} /> : <Image size={28} />}</span>
         )}
-        {isVideo && <span className={styles.videoTag} aria-hidden="true">▶</span>}
-        <span className={styles.tileOverlay}><ZoomIn size={18} /></span>
+        {isVideo && <span className={styles.videoTag} aria-hidden="true"><Play size={14} fill="currentColor" strokeWidth={0} /></span>}
       </button>
     </li>
   );

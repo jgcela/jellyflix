@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import { ApiProvider } from './hooks/useApi';
-import './styles/reset.css';
+import { applyTheme, storedTheme } from './lib/theme';
+import '@fontsource-variable/inter';
 import './styles/tokens.css';
+import './styles/reset.css';
 
-document.documentElement.dataset.theme = localStorage.getItem('fam-theme') === 'noche' ? 'noche' : 'blanco';
+applyTheme(storedTheme());
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false } },
 });

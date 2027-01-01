@@ -20,34 +20,29 @@ export default function EpisodeList({ seriesId, onPlay, onSelect }: {
   const { data: episodes = [] } = useEpisodes(seriesId, seasonId);
 
   return (
-    <div className={styles.wrap}>
+    <div>
       {seasons.length > 1 && (
-        <select className={styles.season} value={seasonId} onChange={(e) => setSeasonId(e.target.value)}>
+        <select className={styles.season} aria-label="Season" value={seasonId} onChange={(e) => setSeasonId(e.target.value)}>
           {seasons.map((s) => <option key={s.Id} value={s.Id}>{s.Name}</option>)}
         </select>
       )}
-      <ul className={styles.list}>
+      <ul>
         {episodes.map((ep) => {
           const watched = !!ep.UserData?.Played;
           return (
-            <li key={ep.Id}>
-              <button className={styles.ep}
-                onClick={() => ep.Id && onSelect(ep.Id)}>
-                <span className={styles.idx}>{ep.IndexNumber}</span>
-                <span className={`${styles.thumb} ${watched ? styles.thumbWatched : ''}`}>
-                  <Img src={getCardImageUrl(api, ep, { width: 200 })} alt={ep.Name ?? ''} />
-                  <button className={styles.playBtn} aria-label={`Play ${ep.Name ?? ''}`}
-                    onClick={(e) => { e.stopPropagation(); onPlay(ep); }}>
-                    <Play size={18} fill="currentColor" strokeWidth={0} />
-                  </button>
-                  {watched
-                    ? <span className={styles.check} aria-label="Watched"><CircleCheck size={22} strokeWidth={2.5} /></span>
-                    : <ProgressBar percent={playedPercent(ep)} />}
-                </span>
-                <span className={styles.info}>
-                  <span className={styles.epTitle}>{ep.Name} <span className={styles.rt}>{formatRuntime(ep.RunTimeTicks)}</span></span>
-                  <span className={styles.overview}>{ep.Overview}</span>
-                </span>
+            <li key={ep.Id} className={styles.ep}>
+              <span className={styles.idx}>{ep.IndexNumber}</span>
+              <button className={`${styles.thumb} ${watched ? styles.thumbWatched : ''}`}
+                aria-label={`Play ${ep.Name ?? 'episode'}`} onClick={() => onPlay(ep)}>
+                <Img src={getCardImageUrl(api, ep, { width: 240 })} alt="" />
+                <span className={styles.playBtn}><Play size={18} fill="currentColor" strokeWidth={0} /></span>
+                {watched
+                  ? <span className={styles.check} role="img" aria-label="Watched"><CircleCheck size={20} /></span>
+                  : <ProgressBar percent={playedPercent(ep)} />}
+              </button>
+              <button className={styles.info} onClick={() => ep.Id && onSelect(ep.Id)}>
+                <span className={styles.epTitle}>{ep.Name} <span className={styles.rt}>{formatRuntime(ep.RunTimeTicks)}</span></span>
+                <span className={styles.overview}>{ep.Overview}</span>
               </button>
             </li>
           );

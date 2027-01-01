@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { Captions, Check } from 'lucide-react';
 import type { AudioTrack, SubtitleTrack } from '../../lib/jellyfin/mediaStreams';
 import styles from './TrackMenu.module.css';
+
+/** Fixed-width slot so labels stay in one column whether or not they are selected. */
+function Mark({ on }: { on: boolean }) {
+  return <span className={styles.mark} aria-hidden="true">{on && <Check size={16} />}</span>;
+}
 
 export default function TrackMenu({
   audioTracks, subtitleTracks, audioIndex, subtitleIndex, onAudio, onSubtitle, onOpenChange,
@@ -39,25 +45,25 @@ export default function TrackMenu({
 
   return (
     <div className={styles.wrap}>
-      <button ref={toggleRef} onClick={toggle} aria-label="Audio and subtitles" aria-expanded={open} aria-haspopup="true">💬</button>
+      <button ref={toggleRef} onClick={toggle} aria-label="Audio and subtitles" aria-expanded={open} aria-haspopup="true"><Captions size={22} /></button>
       {open && (
         <div ref={panelRef} className={styles.panel} role="dialog" aria-label="Track selection">
           <div className={styles.col}>
-            <h4>Audio</h4>
+            <h3>Audio</h3>
             {audioTracks.map((t) => (
-              <button key={t.index} className={t.index === audioIndex ? styles.active : ''} onClick={() => pickAudio(t.index)}>
-                {t.index === audioIndex ? '✓ ' : ''}{t.label}
+              <button key={t.index} aria-pressed={t.index === audioIndex} className={t.index === audioIndex ? styles.active : ''} onClick={() => pickAudio(t.index)}>
+                <Mark on={t.index === audioIndex} />{t.label}
               </button>
             ))}
           </div>
           <div className={styles.col}>
-            <h4>Subtitles</h4>
-            <button className={subtitleIndex == null ? styles.active : ''} onClick={() => pickSubtitle(null)}>
-              {subtitleIndex == null ? '✓ ' : ''}Off
+            <h3>Subtitles</h3>
+            <button aria-pressed={subtitleIndex == null} className={subtitleIndex == null ? styles.active : ''} onClick={() => pickSubtitle(null)}>
+              <Mark on={subtitleIndex == null} />Off
             </button>
             {subtitleTracks.map((t) => (
-              <button key={t.index} className={t.index === subtitleIndex ? styles.active : ''} onClick={() => pickSubtitle(t.index)}>
-                {t.index === subtitleIndex ? '✓ ' : ''}{t.label}
+              <button key={t.index} aria-pressed={t.index === subtitleIndex} className={t.index === subtitleIndex ? styles.active : ''} onClick={() => pickSubtitle(t.index)}>
+                <Mark on={t.index === subtitleIndex} />{t.label}
               </button>
             ))}
           </div>

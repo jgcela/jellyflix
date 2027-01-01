@@ -8,6 +8,7 @@ import type { EngineState } from '../hooks/player/useVideoEngine';
 import { getBackdropUrl } from '../lib/jellyfin/images';
 import { reportStart, reportProgress, reportStopped } from '../lib/jellyfin/reporting';
 import { selectTrickplay } from '../lib/jellyfin/trickplay';
+import Message from '../components/common/Message';
 import VideoPlayer from '../components/player/VideoPlayer';
 
 const IDLE: EngineState = {
@@ -102,15 +103,10 @@ export default function Watch() {
 
   const errorMessage = session.error || playerError;
   if (errorMessage) {
-    return (
-      <div style={{ display: 'grid', placeItems: 'center', height: '100%', gap: '1rem' }}>
-        <p>{errorMessage}</p>
-        <button onClick={() => navigate(-1)}>Back</button>
-      </div>
-    );
+    return <Message title="Playback stopped" detail={errorMessage} action="Go back" onAction={() => navigate(-1)} />;
   }
 
-  if (!session.stream) return <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>Preparing playback...</div>;
+  if (!session.stream) return <Message title="Preparing playback…" />;
   return (
     <VideoPlayer
       session={session}

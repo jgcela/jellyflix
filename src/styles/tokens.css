@@ -1,31 +1,59 @@
+/* Famitenly design tokens. Components use these names, never raw hex.
+   Two contexts: theme surfaces (--bg, --text…) follow Blanco/Noche;
+   media surfaces (--media-*) sit over artwork or video and are always dark. */
 :root {
-  --nf-red: #426E83; --nf-red-hover: #528199; --nf-red-active: #365B6D;
-  --nf-bg: #10191E; --nf-black: #000; --nf-elevated: #26383F; --nf-elevated-2: #18262C;
-  --nf-white: #FFF; --nf-grey: #B3B3B3; --nf-muted: #808080; --nf-match: #46D369;
-  --nf-scrim: rgba(0,0,0,.7); --nf-outline: rgba(255,255,255,.5);
-  --nf-inset: 4vw; --nf-card-gap: 4px; --nf-radius: 4px;
-  --nf-nav-h: 68px;
-  --nf-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --nf-ease: cubic-bezier(.4,0,.2,1);
+  --brand-primary: #528199;
+  --brand-primary-strong: #3F6B82;
+  --brand-ink: #10191E;
+
+  /* The logo gradient is reserved for one thing: how much you have watched. */
+  --progress: linear-gradient(90deg, #598CA2, #ABB5B2);
+
+  --media-text: #FFF;
+  --media-muted: #DCE3E5;
+  --media-control: rgba(16,25,30,.72);
+  --media-control-hover: rgba(16,25,30,.92);
+  --media-border: rgba(255,255,255,.28);
+  --media-track: rgba(255,255,255,.3);
+  --media-scrim: linear-gradient(90deg, rgba(16,25,30,.92), rgba(16,25,30,.6) 42%, transparent 82%);
+  --media-scrim-up: linear-gradient(0deg, rgba(16,25,30,.95) 8%, rgba(16,25,30,.72) 48%, rgba(16,25,30,.12));
+
+  --font: "Inter Variable", system-ui, sans-serif;
+  --inset: 3.89vw;
+  --nav-h: clamp(72px, 6.67vw, 256px);
+  --card-gap: clamp(12px, 1.39vw, 54px);
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-hero: clamp(20px, 1.94vw, 72px);
+  --radius-pill: 999px;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --fast: 160ms;
 }
-html { color-scheme: dark; }
 
-:root { --fam-brand: linear-gradient(100deg,#528199,#7A99A0,#9FABA7); }
-:where(button,a,input):focus-visible { outline: 3px solid #9FABA7; outline-offset: 4px; }
+:root, :root[data-theme="blanco"] {
+  color-scheme: light;
+  --bg: #FFF; --surface: #F4F6F7; --surface-hover: #E8EDEF; --surface-placeholder: #E6EBED;
+  --border: #E3E8EA; --border-strong: #7C8A91;
+  --text: #10191E; --text-muted: #5E6B72;
+  --accent: #3F6B82; --on-accent: #FFF;
+  --selected-bg: #10191E; --selected-text: #FFF;
+  --focus-ring: #3F6B82; --danger: #B42318;
+  --shadow-float: 0 8px 24px rgba(16,25,30,.12);
+}
+:root[data-theme="noche"] {
+  color-scheme: dark;
+  --bg: #10191E; --surface: #172630; --surface-hover: #1E3140; --surface-placeholder: #1E3140;
+  --border: rgba(255,255,255,.1); --border-strong: #6F828A;
+  --text: #F2F5F6; --text-muted: #9FABA7;
+  --accent: #9FABA7; --on-accent: #10191E;
+  --selected-bg: #9FABA7; --selected-text: #10191E;
+  --focus-ring: #9FABA7; --danger: #FF9C8F;
+  --shadow-float: 0 8px 24px rgba(0,0,0,.4);
+}
 
-.fam-intro { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: radial-gradient(ellipse at center,#172a33,#080e12 65%); pointer-events: none; animation: fam-fade 2.6s ease both; }
-.fam-intro img { width: min(66vw,540px); height: auto; animation: fam-reveal 2.6s ease both; }
-@keyframes fam-reveal { 0% { opacity:0; transform:scale(.75); filter:blur(10px); } 40% { opacity:1; transform:scale(1); filter:blur(0); } 75% { opacity:1; transform:scale(1.05); } 100% { opacity:0; transform:scale(1.2); } }
-@keyframes fam-fade { 0%,75% { opacity:1; } 100% { opacity:0; } }
-@media(prefers-reduced-motion:reduce) { .fam-intro { display:none; } }
-
-:root{--brand-primary:#528199;--brand-primary-strong:#3F6B82;--brand-secondary:#7A99A0;--brand-accent:#9FABA7;--brand-ink:#10191E;--brand-gradient:linear-gradient(90deg,var(--brand-primary),var(--brand-secondary),var(--brand-accent));--hero-white:#fff;--hero-meta:#DCE3E5;--hero-overlay:linear-gradient(90deg,rgba(16,25,30,.92),rgba(16,25,30,.55) 40%,transparent 80%);--hero-secondary:rgba(255,255,255,.16);--hero-border:rgba(255,255,255,.28);--nf-inset:3.89vw;--nf-nav-h:clamp(76px,6.67vw,256px);--nf-card-gap:1.39vw;--nf-radius:14px;--nf-font:Inter,system-ui,sans-serif;--progress:var(--brand-gradient)}
-:root[data-theme="blanco"]{color-scheme:light;--bg:#fff;--surface:#F4F6F7;--surface-placeholder:#EEF2F3;--border:#E3E8EA;--text:#10191E;--text-muted:#5E6B72;--nav-active-bg:#10191E;--nav-active-text:#fff;--focus-ring:#3F6B82}
-:root[data-theme="noche"]{color-scheme:dark;--bg:#10191E;--surface:#172630;--surface-placeholder:#1E3140;--border:rgba(255,255,255,.08);--text:#F2F5F6;--text-muted:#9FABA7;--nav-active-bg:#9FABA7;--nav-active-text:#10191E;--focus-ring:#9FABA7}
-body{background:var(--bg);color:var(--text)}
-:where(button,a,input):focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px;scroll-margin:var(--nf-inset)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-:root{--brand-gradient:linear-gradient(90deg,#598CA2,#ABB5B2);--fam-brand:var(--brand-gradient);--action-radius:999px;--action-height:44px;--action-padding:10px 22px;--action-primary-bg:var(--hero-white);--action-primary-text:var(--brand-ink);--action-secondary-bg:var(--hero-secondary)}
-button{border-radius:var(--action-radius)}
-button[class*="play"],button[class*="info"],button[class*="primary"],button[class*="secondary"],button[type="submit"]{border-radius:var(--action-radius)!important;min-height:var(--action-height);padding:var(--action-padding)}
+.fam-intro { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: var(--brand-ink); pointer-events: none; animation: fam-fade 1.4s ease both; }
+.fam-intro img { width: min(66vw, 540px); height: auto; animation: fam-reveal 1.4s var(--ease) both; }
+@keyframes fam-reveal { 0% { opacity: 0; transform: translateY(8px); } 35%, 100% { opacity: 1; transform: none; } }
+@keyframes fam-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fam-intro { display: none; } }
+@media (max-width: 960px) { :root { --inset: 16px; } }

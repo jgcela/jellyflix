@@ -22,9 +22,9 @@ export default function Billboard({
       {backdrop && <img className={styles.bg} src={backdrop} alt="" fetchPriority="high" decoding="async" />}
       <div className={styles.scrim} />
       <div className={styles.content}>
-        {logo
-          ? <img className={styles.logo} src={logo} alt={title} />
-          : <h1 className={styles.title}>{title}</h1>}
+        <h1 className={styles.title}>
+          {logo ? <img className={styles.logo} src={logo} alt={title} /> : title}
+        </h1>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         {item.Overview && <p className={styles.synopsis}>{item.Overview}</p>}
         <div className={styles.buttons}>
@@ -34,7 +34,7 @@ export default function Billboard({
               <span className={styles.playProgress}><span style={{ width: `${playedPercent(item)}%` }} /></span>
             )}
           </button>
-          <button className={styles.info} onClick={() => onMoreInfo(item)}><Info size={20} /> More Info</button>
+          <button className={styles.info} onClick={() => onMoreInfo(item)}><Info size={20} /> More info</button>
         </div>
       </div>
     </div>

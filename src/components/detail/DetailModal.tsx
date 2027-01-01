@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Play, Tv } from 'lucide-react';
+import { Play, Tv, X } from 'lucide-react';
 import { useApi } from '../../hooks/useApi';
 import { useItem } from '../../hooks/api/useItem';
 import { getBackdropUrl, getLogoUrl, getCardImageUrl } from '../../lib/jellyfin/images';
@@ -28,7 +28,7 @@ export default function DetailModal({
   return (
     <div className={styles.backdrop} onClick={onClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <button className={styles.close} onClick={onClose} aria-label="Close">✕</button>
+        <button className={styles.close} onClick={onClose} aria-label="Close"><X size={18} /></button>
         {isLoading || !item ? (
           <div className={styles.loading}>Loading…</div>
         ) : item.Type === 'Photo' ? (

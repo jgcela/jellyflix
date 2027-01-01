@@ -1,16 +1,14 @@
-.wrap { min-height: 100%; display: grid; place-items: center; background: #000; }
-.card { display: flex; flex-direction: column; gap: 16px; width: clamp(300px, 30vw, 480px); padding: clamp(32px, 4vw, 56px); background: rgba(0,0,0,.75); border-radius: 12px; }
-.brand { color: var(--nf-red); font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; }
-.card label { display: flex; flex-direction: column; gap: 6px; font-size: clamp(14px, 1.1vw, 20px); color: var(--nf-grey); }
-.card input { padding: clamp(12px, 1vw, 18px); background: var(--nf-elevated); border-radius: var(--nf-radius); color: var(--nf-white); font-size: clamp(14px, 1.1vw, 18px); min-height: 48px; }
-.card button { padding: clamp(12px, 1vw, 18px); background: var(--nf-red); color: #fff; font-weight: 700; border-radius: var(--nf-radius);
-  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; font-size: clamp(14px, 1.1vw, 18px); }
-.card button:hover { background: var(--nf-red-hover); }
-.card button:disabled { opacity: .85; }
-.spinner { width: 16px; height: 16px; border-radius: 50%;
-  border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .8s linear infinite; }
+.wrap { min-height: 100%; display: grid; place-items: center; padding: 32px 20px; }
+.card { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: clamp(340px, 26vw, 560px); font-size: clamp(16px, 1.1vw, 22px); }
+.brand { margin-bottom: 24px; }
+.brand img { width: 100%; height: auto; }
+.card label { display: flex; flex-direction: column; gap: 8px; font-size: .9em; font-weight: 500; }
+.card input { min-height: 48px; padding: 10px 14px; background: var(--surface); border-radius: var(--radius-control); font-size: max(16px, 1.1em); font-weight: 400; }
+.submit, .demo { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 24px; border-radius: var(--radius-pill); font-weight: 600; transition: background-color var(--fast) var(--ease); }
+.submit { margin-top: 8px; background: var(--accent); color: var(--on-accent); }
+.submit:disabled { opacity: .7; }
+.demo { border: 1px solid var(--border-strong); }
+.demo:hover { background: var(--surface-hover); }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-.error { color: #f6c343; font-size: 14px; }
-
-.brand img { width: 100%; height:auto; }
+.error { color: var(--danger); font-size: 15px; line-height: 1.5; }

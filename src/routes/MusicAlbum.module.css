@@ -7,7 +7,10 @@
 /* ── HERO ── */
 .hero {
   position: relative;
-  padding-top: var(--nf-nav-h);
+  margin: 0 var(--inset) 24px;
+  border-radius: var(--radius-hero);
+  background: var(--brand-ink);
+  color: var(--media-text);
   overflow: hidden;
 }
 
@@ -24,7 +27,7 @@
 .heroScrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 30%, var(--bg) 100%);
+  background: rgba(16,25,30,.5);
   z-index: 1;
 }
 
@@ -33,18 +36,18 @@
   z-index: 2;
   display: flex;
   align-items: flex-end;
-  gap: 32px;
-  padding: 32px var(--nf-inset) 40px;
+  gap: 16px 32px;
+  padding: 20px clamp(20px, 3.33vw, 128px) clamp(24px, 3vw, 64px);
   flex-wrap: wrap;
 }
 
 .backBtn {
-  position: absolute;
-  top: 16px; left: var(--nf-inset);
-  display: inline-flex;
+  display: flex;
+  flex: 0 0 100%;
+  min-height: 44px;
   align-items: center;
   gap: 6px;
-  color: rgba(255,255,255,.7);
+  color: var(--media-muted);
   font-size: 14px;
   padding: 8px 0;
   transition: color .2s;
@@ -56,14 +59,13 @@
   height: clamp(160px, 18vw, 280px);
   object-fit: cover;
   border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0,0,0,.7);
-  flex-shrink: 0;
+    flex-shrink: 0;
 }
 
 .albumArtFallback {
   width: clamp(160px, 18vw, 280px);
   height: clamp(160px, 18vw, 280px);
-  background: var(--surface, #172630);
+  background: var(--surface);
   border-radius: 12px;
   display: grid;
   place-items: center;
@@ -80,22 +82,23 @@
 
 .title {
   font-size: clamp(1.6rem, 3.5vw, 3rem);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
   margin: 0;
 }
 
 .artist {
   font-size: 1.1rem;
-  color: var(--text-muted);
+  color: var(--media-muted);
   margin: 0;
 }
 
 .meta {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
-  font-size: .85rem;
-  color: var(--text-muted);
+  font-size: 14px;
+  color: var(--media-muted);
 }
 .meta span + span::before { content: '·'; margin-right: 10px; }
 
@@ -110,29 +113,30 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--brand-primary, #528199);
-  color: #fff;
+  background: var(--media-text);
+  color: var(--brand-ink);
+  min-height: 48px;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   padding: 12px 28px;
   border-radius: 999px;
-  transition: background .2s, transform .15s;
+  transition: background-color var(--fast) var(--ease);
 }
-.playAll:hover, .playAll:focus-visible {
-  background: var(--brand-primary-strong, #3F6B82);
-  transform: scale(1.03);
+.hero button:focus-visible { outline-color: var(--media-text); }
+.playAll:hover {
+  background: var(--media-muted);
 }
 
 /* ── TRACK LIST ── */
 .trackList {
-  padding: 0 var(--nf-inset) 48px;
+  padding: 0 var(--inset) 48px;
 }
 
 .trackSkeleton {
   height: 56px;
   margin-bottom: 2px;
   border-radius: 8px;
-  background: var(--surface-placeholder, #1E3140);
+  background: var(--surface-placeholder);
   animation: shimmer 1.4s infinite;
 }
 @keyframes shimmer { 50% { opacity: .5; } }
@@ -144,19 +148,21 @@
   align-items: center;
   gap: 16px;
   width: 100%;
-  padding: 14px 16px;
+  padding: 12px 16px;
   border-radius: 8px;
   text-align: left;
-  transition: background .15s;
+  transition: background-color var(--fast) var(--ease);
 }
+.trackBtn:focus-visible { outline-offset: -3px; }
 .trackBtn:hover, .trackBtn:focus-visible {
-  background: var(--surface, #172630);
+  background: var(--surface);
 }
 
 .trackIdx {
   width: 28px;
   text-align: right;
-  font-size: .9rem;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   flex-shrink: 0;
 }
@@ -178,7 +184,8 @@
 }
 
 .trackArtist {
-  font-size: .8rem;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -186,14 +193,15 @@
 }
 
 .trackDuration {
-  font-size: .8rem;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   flex-shrink: 0;
 }
 
 .trackPlayIcon {
   opacity: 0;
-  color: var(--brand-primary, #528199);
+  color: var(--accent);
   transition: opacity .15s;
   flex-shrink: 0;
 }
