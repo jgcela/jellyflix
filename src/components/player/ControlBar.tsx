@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ChevronLeft, Play, Pause, RotateCcw, RotateCw, Volume2, Volume1, VolumeX, Maximize } from 'lucide-react';
 import type { VideoEngine } from '../../hooks/player/useVideoEngine';
 import { useAutoHide } from '../../hooks/player/useAutoHide';
@@ -21,6 +21,7 @@ export default function ControlBar({
   loading?: boolean; resumeSeconds?: number; fallbackDuration?: number;
 }) {
   const { state } = engine;
+  const wrapRef = useRef<HTMLDivElement>(null);
   // Keep the controls (and the loading spinner) visible while loading/stalled — auto-hide
   // only during smooth playback, not while the user is waiting for the stream.
   const { visible, ping } = useAutoHide(!state.paused && !menuOpen && !loading);
@@ -32,6 +33,39 @@ export default function ControlBar({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       ping();
+      // TV arrows navigate controls, not playback shortcuts.
+      const tv = /Tizen|SMART-TV/i.test(navigator.userAgent);
+      const key = ({37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'} as Record<number,string>)[e.keyCode] || e.key;
+      if (tv && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)) {
+        e.preventDefault();
+        e.stopPropagation();
+        const root = menuOpen ? wrapRef.current?.querySelector('[role="dialog"]') : wrapRef.current;
+        const nodes = Array.from(root?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []).filter(n => {
+          const r = n.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden';
+        });
+        const active = document.activeElement as HTMLButtonElement;
+        if (!nodes.includes(active)) {
+          (nodes.find(n => n.getAttribute('aria-label') === 'Audio and subtitles') ?? nodes[0])?.focus();
+          return;
+        }
+        const a = active.getBoundingClientRect();
+        const horizontal = key === 'ArrowLeft' || key === 'ArrowRight';
+        const sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
+        let best: HTMLButtonElement | undefined;
+        let score = Infinity;
+        for (const n of nodes) {
+          if (n === active) continue;
+          const b = n.getBoundingClientRect();
+          const dx = b.left + b.width / 2 - a.left - a.width / 2;
+          const dy = b.top + b.height / 2 - a.top - a.height / 2;
+          const primary = (horizontal ? dx : dy) * sign;
+          const s = primary + Math.abs(horizontal ? dy : dx) * 3;
+          if (primary > 2 && s < score) { best = n; score = s; }
+        }
+        best?.focus();
+        return;
+      }
       // Samsung Tizen remote keycodes + standard keyboard
       switch (e.key) {
         // Play/Pause
@@ -95,14 +129,14 @@ export default function ControlBar({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [engine, state.volume, onBack, ping]);
+  }, [engine, state.volume, onBack, ping, menuOpen]);
 
   const remaining = Math.max(0, displayDuration - displayTime);
   // Lock the button to Pause while loading/buffering (the player autoplays, so a Play icon
   // makes users press it and flicker play/pause). Pause signals "it's already going".
   const playing = !!loading || !state.paused || state.duration === 0 || state.waiting;
   return (
-    <div className={visible ? styles.wrap : `${styles.wrap} ${styles.hidden}`} onPointerMove={ping}>
+    <div ref={wrapRef} className={visible ? styles.wrap : `${styles.wrap} ${styles.hidden}`} onPointerMove={ping}>
       <div className={styles.top}>
         <button className={styles.back} onClick={onBack}><ChevronLeft size={22} /> Back</button>
         <span className={styles.title}>{title}</span>
