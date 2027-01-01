@@ -5,7 +5,7 @@ import { useApi } from '../hooks/useApi';
 import { useItem } from '../hooks/api/useItem';
 import { useInfiniteItems } from '../hooks/api/useInfiniteItems';
 import { getCardImageUrl, getBackdropUrl } from '../lib/jellyfin/images';
-import { formatRuntime } from '../lib/format';
+import { formatRuntime, formatTime, ticksToSeconds } from '../lib/format';
 import ItemActions from '../components/common/ItemActions';
 import TopNav from '../components/nav/TopNav';
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client';
@@ -46,7 +46,7 @@ export default function MusicAlbum() {
         {art && <img className={styles.heroBg} src={art} alt="" />}
         <div className={styles.heroScrim} />
         <div className={styles.heroContent}>
-          <button className={styles.backBtn} onClick={() => navigate(-1)} aria-label="Go back">
+          <button className={styles.backBtn} onClick={() => navigate(-1)}>
             <ChevronLeft size={20} /> Back
           </button>
           {art
@@ -96,11 +96,9 @@ function TrackRow({ track, index, onPlay }: {
         <span className={styles.trackIdx}>{index}</span>
         <span className={styles.trackInfo}>
           <span className={styles.trackName}>{track.Name}</span>
-          {track.Artists?.length && (
-            <span className={styles.trackArtist}>{track.Artists.join(', ')}</span>
-          )}
+          {track.Artists?.length ? <span className={styles.trackArtist}>{track.Artists.join(', ')}</span> : null}
         </span>
-        <span className={styles.trackDuration}>{formatRuntime(track.RunTimeTicks)}</span>
+        <span className={styles.trackDuration}>{formatTime(ticksToSeconds(track.RunTimeTicks))}</span>
         <Play size={16} className={styles.trackPlayIcon} fill="currentColor" strokeWidth={0} />
       </button>
     </li>

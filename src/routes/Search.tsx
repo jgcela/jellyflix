@@ -26,7 +26,7 @@ export default function Search() {
   return (
     <div className={styles.page}>
       <TopNav />
-      <div className={styles.body}>
+      <main>
         {!trimmed ? (
           <p className={styles.prompt}>Search for movies and shows</p>
         ) : (
@@ -40,7 +40,7 @@ export default function Search() {
             />
           </>
         )}
-      </div>
+      </main>
     </div>
   );
 }

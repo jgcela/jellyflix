@@ -1,8 +1,10 @@
 .box { display: inline-flex; align-items: center; gap: 4px; }
-.icon, .clear { display: grid; place-items: center; width: 36px; height: 36px; color: #fff; }
-.input {
-  width: 220px; height: 36px; padding: 0 10px; color: #fff;
-  background: rgba(0,0,0,.7); border: 1px solid var(--nf-outline); border-radius: var(--nf-radius);
+.icon, .clear { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; color: var(--text); transition: background-color var(--fast) var(--ease); }
+.icon:hover, .clear:hover { background: var(--surface-hover); }
+.input { width: clamp(160px, 15vw, 420px); min-width: 0; height: 44px; padding: 0 14px; background: var(--surface); border-radius: var(--radius-control); font-size: 16px; }
+.input::placeholder { color: var(--text-muted); opacity: 1; }
+/* Small screens: the open field covers the header instead of pushing it wide. */
+@media (max-width: 960px) {
+  .open { position: absolute; inset: 0; z-index: 2; padding: 0 var(--inset); background: var(--bg); }
+  .open .input { flex: 1; }
 }
-.input::placeholder { color: var(--nf-grey); }
-@media (max-width: 500px) { .input { width: 140px; } }

@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: calc(var(--nf-nav-h) + 16px) var(--nf-inset) 20px;
+  padding: 16px var(--inset) 20px;
   flex-wrap: wrap;
 }
 
@@ -18,7 +18,8 @@
   gap: 6px;
   color: var(--text-muted);
   font-size: 14px;
-  padding: 8px 0;
+  padding: 8px 12px 8px 0;
+  min-height: 44px;
   transition: color .2s;
   flex-shrink: 0;
 }
@@ -26,12 +27,12 @@
 
 .title {
   font-size: clamp(1.4rem, 3vw, 2.2rem);
-  font-weight: 800;
+  font-weight: 600;
   flex: 1;
 }
 
 .count {
-  font-size: .85rem;
+  font-size: 14px;
   color: var(--text-muted);
 }
 
@@ -40,12 +41,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 15vw, 280px), 1fr));
   gap: 4px;
-  padding: 0 var(--nf-inset) 48px;
+  padding: 0 var(--inset) 48px;
 }
 
 .skeleton {
   aspect-ratio: 1;
-  background: var(--surface-placeholder, #1E3140);
+  background: var(--surface-placeholder);
   border-radius: 4px;
   animation: shimmer 1.4s infinite;
 }
@@ -56,6 +57,7 @@
 }
 
 .tile { position: relative; }
+.tileBtn:focus-visible { z-index: 1; }
 
 .tileBtn {
   display: block;
@@ -63,18 +65,17 @@
   position: relative;
   aspect-ratio: 1;
   overflow: hidden;
-  background: var(--surface, #172630);
-  border-radius: 2px;
+  background: var(--surface);
+  border-radius: 4px;
 }
 
 .tileImg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .3s ease;
+  transition: opacity var(--fast) var(--ease);
 }
-.tileBtn:hover .tileImg,
-.tileBtn:focus-visible .tileImg { transform: scale(1.06); }
+.tileBtn:hover .tileImg { opacity: .85; }
 
 .tileFallback {
   position: absolute;
@@ -91,23 +92,11 @@
   left: 6px;
   background: rgba(0,0,0,.6);
   color: #fff;
-  font-size: 11px;
-  padding: 2px 6px;
+  display: grid;
+  padding: 6px;
   border-radius: 4px;
 }
 
-.tileOverlay {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgba(0,0,0,.3);
-  color: #fff;
-  opacity: 0;
-  transition: opacity .2s;
-}
-.tileBtn:hover .tileOverlay,
-.tileBtn:focus-visible .tileOverlay { opacity: 1; }
 
 /* ── LIGHTBOX ── */
 .lightbox {
@@ -140,7 +129,7 @@
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: .85rem;
+  font-size: 14px;
   color: rgba(255,255,255,.6);
   pointer-events: none;
 }
@@ -162,13 +151,15 @@
 .lbPrev { left: 16px; }
 .lbNext { right: 16px; }
 
+.lightbox button:focus-visible { outline-color: var(--media-text); }
+
 .lbContent {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 72px 80px 72px;
+  padding: 72px clamp(0px, 6vw, 80px);
   cursor: zoom-out;
 }
 
@@ -186,7 +177,7 @@
   bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: .9rem;
+  font-size: 14px;
   color: rgba(255,255,255,.7);
   text-align: center;
   pointer-events: none;

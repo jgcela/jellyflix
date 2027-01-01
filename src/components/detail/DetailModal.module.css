@@ -1,33 +1,33 @@
-.backdrop { position: fixed; inset: 0; z-index: 200; background: var(--nf-scrim); display: grid; place-items: start center; overflow-y: auto; padding: 40px 0; animation: backdropIn 180ms ease-out; }
-.modal { position: relative; width: min(900px, 92vw); background: var(--nf-elevated-2); border-radius: 8px; overflow: hidden; animation: modalIn 260ms cubic-bezier(.2, .8, .2, 1); }
+.backdrop { position: fixed; inset: 0; z-index: 200; background: var(--media-control); display: grid; place-items: start center; overflow-y: auto; padding: 40px 0; animation: backdropIn 180ms ease-out; }
+.modal { position: relative; width: min(900px, 92vw); background: var(--surface); border-radius: 8px; overflow: hidden; animation: modalIn 260ms cubic-bezier(.2, .8, .2, 1); }
 
 @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes modalIn { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .backdrop, .modal { animation: none; } }
-.close { position: absolute; top: 16px; right: 16px; z-index: 5; width: 36px; height: 36px; border-radius: 50%; background: #181818; color: #fff; }
+.close { position: absolute; top: 16px; right: 16px; z-index: 5; width: 36px; height: 36px; border-radius: 50%; background: var(--media-control); color: var(--media-text); display: grid; place-items: center; }
 .hero { position: relative; aspect-ratio: 16/9; min-height: 260px; }
 .heroBg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .heroScrim { position: absolute; inset: 0; background:
-  linear-gradient(0deg, var(--nf-elevated-2) 0%, rgba(0,0,0,.7) 32%, rgba(0,0,0,.28) 62%, transparent 88%); }
-.heroContent { position: absolute; left: 40px; right: 40px; bottom: 32px; }
+  linear-gradient(0deg, var(--brand-ink) 0%, rgba(0,0,0,.7) 32%, rgba(0,0,0,.28) 62%, transparent 88%); }
+.heroContent { color: var(--media-text); position: absolute; left: 40px; right: 40px; bottom: 32px; }
 .logo { max-width: 320px; max-height: 120px; margin-bottom: 16px; }
 .title { font-size: clamp(28px, 7vw, 40px); font-weight: 800; margin-bottom: 16px;
   text-shadow: 0 2px 6px rgba(0,0,0,.9), 0 0 16px rgba(0,0,0,.6); }
-.episode { font-size: 16px; font-weight: 600; color: #e8e8e8; margin: -6px 0 14px;
+.episode { font-size: 16px; font-weight: 600; color: var(--media-muted); margin: -6px 0 14px;
   text-shadow: 0 2px 6px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.7); }
 .heroButtons { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.play { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #000; font-weight: 700; padding: 8px 24px; border-radius: var(--nf-radius); }
-.series { display: inline-flex; align-items: center; gap: 8px; background: rgba(109,109,110,.7); color: #fff; font-weight: 600; padding: 8px 18px; border-radius: var(--nf-radius); max-width: 340px; }
-.series:hover { background: rgba(109,109,110,.5); }
+.play { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #000; font-weight: 700; padding: 8px 24px; border-radius: var(--radius-pill); }
+.series { display: inline-flex; align-items: center; gap: 8px; background: var(--media-control); color: #fff; font-weight: 600; padding: 8px 18px; border-radius: var(--radius-pill); max-width: 340px; }
+.series:hover { background: var(--media-control-hover); }
 .seriesLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .playProgress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0,0,0,.2); }
-.playProgress > span { display: block; height: 100%; background: var(--nf-red); }
+.playProgress > span { display: block; height: 100%; background: var(--brand-primary); }
 .body { padding: 24px 40px 40px; }
-.metaRow { display: flex; gap: 12px; align-items: center; color: var(--nf-grey); margin-bottom: 16px; }
-.badge { border: 1px solid var(--nf-outline); padding: 0 6px; font-size: 12px; }
+.metaRow { display: flex; gap: 12px; align-items: center; color: var(--text-muted); margin-bottom: 16px; }
+.badge { border: 1px solid var(--border-strong); padding: 0 6px; font-size: 12px; }
 .overview { line-height: 1.5; margin-bottom: 12px; }
-.genres { color: var(--nf-grey); font-size: 14px; }
-.loading { padding: 80px; text-align: center; color: var(--nf-grey); }
+.genres { color: var(--text-muted); font-size: 14px; }
+.loading { padding: 80px; text-align: center; color: var(--text-muted); }
 
 /* On phones the panel was a top-aligned card with home rows peeking below it.
    Make it fill the screen instead: full width/height, square corners, and it

@@ -8,6 +8,7 @@ import { useUserViews } from '../hooks/api/useUserViews';
 import { useLibraryItems } from '../hooks/api/useLibraryItems';
 import { useLibraryFilters } from '../hooks/api/useLibraryFilters';
 import { parseParams, toParams, type LibraryQuery } from '../lib/library/query';
+import { viewLabel } from '../lib/viewLabel';
 import styles from './Library.module.css';
 
 function itemTypesFor(collectionType?: string | null): string[] {
@@ -39,11 +40,11 @@ export default function Library() {
   return (
     <div className={styles.page}>
       <TopNav />
-      <div className={styles.body}>
-        <h1 className={styles.heading}>{view?.Name ?? 'Library'}</h1>
+      <main>
+        <h1 className={styles.heading}>{view ? viewLabel(view) : 'Library'}</h1>
         <FilterBar query={query} genres={genres} decades={decades} total={total} onChange={onChange} />
         <PosterGrid items={items} loading={isLoading} onOpen={onOpen} onLoadMore={fetchNextPage} hasMore={hasNextPage} />
-      </div>
+      </main>
     </div>
   );
 }

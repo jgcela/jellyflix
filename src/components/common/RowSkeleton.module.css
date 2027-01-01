@@ -1,6 +1,8 @@
-.row { margin: 0 0 3vw; }
-.title { font-size: clamp(14px,1.4vw,24px); font-weight: 700; color: #e5e5e5; padding: 0 var(--nf-inset); margin-bottom: 8px; }
-.strip { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2*var(--nf-inset) - 20px)/6); gap: var(--nf-card-gap); padding: 0 var(--nf-inset); }
-.tile { aspect-ratio: 16/9; border-radius: var(--nf-radius); background: linear-gradient(90deg, #1a1a1a, #2a2a2a, #1a1a1a); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
-@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .tile { animation: none; } }
+/* Same measures as Row.module.css so nothing jumps when the data lands. */
+.row { margin-bottom: 24px; overflow: hidden; }
+.title { padding: 0 var(--inset); margin-bottom: 4px; font-size: clamp(20px, 1.46vw, 56px); }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(170px, 16.39vw, 630px); gap: var(--card-gap); padding: 12px var(--inset) 20px; }
+.posters { grid-auto-columns: clamp(132px, 12vw, 460px); }
+.posters .tile { aspect-ratio: 2/3; margin-bottom: 52px; }
+.tile { aspect-ratio: 16/9; border-radius: var(--radius-card); background: var(--surface-placeholder); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }

@@ -11,7 +11,7 @@ export default function App() {
   useEffect(() => {
     if (!intro) return;
     sessionStorage.setItem('fam-intro-seen', '1');
-    const timer = window.setTimeout(() => setIntro(false), 2600);
+    const timer = window.setTimeout(() => setIntro(false), 1400);
     return () => window.clearTimeout(timer);
   }, [intro]);
 
@@ -31,7 +31,7 @@ export default function App() {
         (target instanceof HTMLInputElement && (!/Tizen|SMART-TV/i.test(navigator.userAgent) || key === 'ArrowLeft' || key === 'ArrowRight')) ||
         target instanceof HTMLTextAreaElement ||
         target instanceof HTMLVideoElement ||
-        target.closest('[data-player]')
+        target.closest('[data-player], [aria-modal="true"]')
       ) return;
 
       const nodes = Array.from(

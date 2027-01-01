@@ -1,26 +1,21 @@
-.wrap { margin-top: 24px; }
-.season { background: var(--nf-elevated); color: #fff; padding: 8px 12px; border-radius: var(--nf-radius); margin-bottom: 16px; }
-.list { display: flex; flex-direction: column; }
-.ep { display: grid; grid-template-columns: 32px 160px 1fr; gap: 16px; align-items: start; width: 100%; text-align: left;
-  padding: 16px 0; border-top: 1px solid #333; cursor: pointer; }
-.ep:hover { background: rgba(255,255,255,.03); }
-.ep:focus-visible { outline: 2px solid var(--nf-white); outline-offset: -2px; }
-.playBtn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,.55); border: 2px solid rgba(255,255,255,.9);
-  color: #fff; display: grid; place-items: center; padding-left: 2px; opacity: .92; }
-.playBtn:hover { background: rgba(0,0,0,.85); transform: translate(-50%, -50%) scale(1.08); }
-.idx { color: var(--nf-grey); font-size: 20px; text-align: center; }
-.thumb { position: relative; aspect-ratio: 16/9; border-radius: var(--nf-radius); overflow: hidden; background: var(--nf-elevated-2); }
+.season { min-height: 44px; padding: 8px 12px; margin-bottom: 16px; background-color: var(--surface); color: var(--text); border-color: var(--border); border-radius: var(--radius-control); font-size: 15px; }
+.ep { position: relative; display: grid; grid-template-columns: 32px clamp(160px, 15vw, 560px) minmax(0, 1fr); gap: 20px; align-items: start; padding: 16px 0; border-top: 1px solid var(--border); }
+.idx { align-self: center; color: var(--text-muted); font-size: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.thumb { position: relative; z-index: 1; aspect-ratio: 16/9; overflow: hidden; border-radius: var(--radius-control); background: var(--surface-placeholder); }
 .thumbWatched img { opacity: .5; }
-.check { position: absolute; top: 6px; right: 6px; color: #fff; background: rgba(0,0,0,.6);
-  border-radius: 50%; display: grid; place-items: center; }
-.info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.epTitle { font-weight: 700; }
-.rt { color: var(--nf-grey); font-weight: 400; font-size: 13px; margin-left: 8px; white-space: nowrap; }
-.overview { color: var(--nf-grey); font-size: 14px; line-height: 1.4;
-  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.playBtn { position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--media-control); color: var(--media-text); border: 1px solid var(--media-border); transition: background-color var(--fast) var(--ease); }
+.thumb:hover .playBtn { background: var(--media-control-hover); }
+.check { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; border-radius: 50%; background: var(--media-control); color: var(--media-text); }
+/* The title button covers the whole row, so a click anywhere but the thumbnail opens the episode. */
+.info { display: flex; flex-direction: column; gap: 6px; min-width: 0; text-align: left; }
+.info::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-control); }
+.info:hover .epTitle { text-decoration: underline; text-underline-offset: 3px; }
+.info:focus-visible { outline: none; }
+.info:focus-visible::after { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+.epTitle { font-weight: 600; font-size: clamp(16px, 1.11vw, 42px); }
+.rt { color: var(--text-muted); font-weight: 400; font-size: 14px; margin-left: 8px; white-space: nowrap; }
+.overview { max-width: 80ch; color: var(--text-muted); font-size: clamp(14px, 1vw, 38px); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 @media (max-width: 600px) {
-  .ep { grid-template-columns: 24px 128px 1fr; gap: 10px; padding: 14px 0; }
-  .idx { font-size: 16px; }
-  .overview { -webkit-line-clamp: 4; line-clamp: 4; }
+  .ep { grid-template-columns: 20px 120px minmax(0, 1fr); gap: 10px; }
+  .idx { font-size: 15px; }
 }

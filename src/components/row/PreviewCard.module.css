@@ -1,25 +1,22 @@
-.card { position: relative; }
-.art { display: block; width: 100%; position: relative; aspect-ratio: 16/9; border-radius: var(--nf-radius); overflow: hidden; background: var(--nf-elevated-2); }
-.fallbackTitle { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; text-align: center; font-weight: 700; }
-/* Always-visible title/metadata overlaid at the bottom of the thumbnail. */
-.info { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 10px 9px; text-align: left; pointer-events: none;
-  background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 45%, transparent 100%); }
-.infoTitle { font-weight: 700; font-size: 13px; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.85);
-  display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-.infoMeta { margin-top: 2px; font-size: 11px; color: rgba(255,255,255,.8);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card { position: relative; border-radius: var(--radius-card); }
+.art { display: block; width: 100%; position: relative; aspect-ratio: 16/9; border-radius: var(--radius-card); overflow: hidden; background: var(--brand-ink); color: var(--media-text); }
+.info { position: absolute; left: 0; right: 0; bottom: 0; padding: 32px 10px 10px; text-align: left; pointer-events: none; background: linear-gradient(to top, rgba(16,25,30,.92), rgba(16,25,30,.64) 50%, transparent); }
+.inProgress { padding-bottom: 18px; }
+.infoTitle { display: block; max-width: 100%; font-weight: 600; font-size: clamp(14px, .95vw, 36px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.infoMeta { display: block; max-width: 100%; margin-top: 2px; font-size: clamp(12px, .83vw, 32px); color: var(--media-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.panel { position: absolute; left: 0; right: 0; top: 100%; background: var(--nf-elevated-2); border-radius: 0 0 var(--nf-radius) var(--nf-radius);
-  padding: 12px; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-6px); transition: opacity .2s ease, visibility .2s ease; box-shadow: 0 12px 24px rgba(0,0,0,.6); }
-.actions { display: flex; gap: 8px; }
-.play, .more { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--nf-outline); display: grid; place-items: center; }
-.play { background: #fff; color: #000; border-color: #fff; }
+.posterHit { display: block; width: 100%; text-align: left; border-radius: var(--radius-card); }
+.poster { display: block; position: relative; aspect-ratio: 2/3; margin-bottom: 8px; overflow: hidden; border-radius: var(--radius-card); background: var(--surface-placeholder); }
+.posterHit .infoMeta { color: var(--text-muted); }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .card { transition: transform .3s var(--nf-ease); transition-delay: .4s; }
-  .card:hover { transform: scale(1.4); z-index: 20; transition-delay: 0s; }
-  .card:hover .panel { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+/* Quick actions sit on the card itself: the scrolling strip would clip anything outside it. */
+.panel { position: absolute; top: 8px; left: 8px; right: 8px; opacity: 0; visibility: hidden; transition: opacity var(--fast) var(--ease), visibility var(--fast); }
+.card:focus-within .panel { opacity: 1; visibility: visible; }
+.actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.play { width: 32px; height: 32px; min-height: 0; border-radius: 50%; display: grid; place-items: center; background: var(--media-text); color: var(--brand-ink); }
+.play:hover { background: var(--media-muted); }
+
+@media (hover: hover) {
+  .card:hover .panel { opacity: 1; visibility: visible; }
+  .card:hover .art, .card:hover .poster { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
 }
-
-/* TV / keyboard focus: show panel without hover */
-.card:focus-within .panel { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }

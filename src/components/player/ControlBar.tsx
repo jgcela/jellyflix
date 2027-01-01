@@ -104,7 +104,7 @@ export default function ControlBar({
   return (
     <div className={visible ? styles.wrap : `${styles.wrap} ${styles.hidden}`} onPointerMove={ping}>
       <div className={styles.top}>
-        <button className={styles.back} onClick={onBack} aria-label="Back"><ChevronLeft size={22} /> Back</button>
+        <button className={styles.back} onClick={onBack}><ChevronLeft size={22} /> Back</button>
         <span className={styles.title}>{title}</span>
       </div>
       <div className={styles.center}>
@@ -135,10 +135,10 @@ export default function ControlBar({
             <input className={styles.volume} type="range" min={0} max={1} step={0.05} value={state.muted ? 0 : state.volume}
               onChange={(e) => engine.setVolume(Number(e.target.value))} aria-label="Volume" />
           </div>
-          <span className={styles.time}>{formatTime(displayTime)} / -{formatTime(remaining)}</span>
+          <span className={styles.time}>{formatTime(displayTime)} / −{formatTime(remaining)}</span>
           <span className={styles.spacer} />
           {extras}
-          <button onClick={engine.requestFullscreen} aria-label="Fullscreen"><Maximize size={26} /></button>
+          <button onClick={engine.requestFullscreen} aria-label="Fullscreen"><Maximize size={22} /></button>
         </div>
       </div>
     </div>

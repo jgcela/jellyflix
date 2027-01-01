@@ -1,4 +1,3 @@
 .page { min-height: 100%; padding-bottom: 60px; }
-.body { padding-top: var(--nf-nav-h); }
-.heading { font-size: clamp(20px, 2.4vw, 30px); font-weight: 800; padding: 24px var(--nf-inset) 8px; }
-.prompt { padding: 120px var(--nf-inset); text-align: center; color: var(--nf-grey); font-size: 20px; }
+.heading { font-size: clamp(26px, 2.5vw, 96px); line-height: 1.15; padding: 16px var(--inset) 4px; overflow-wrap: anywhere; }
+.prompt { padding: 96px var(--inset); text-align: center; color: var(--text-muted); font-size: 18px; }

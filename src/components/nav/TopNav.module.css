@@ -1,3 +1,44 @@
-.nav{position:sticky;top:0;z-index:100;height:var(--nf-nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 var(--nf-inset);gap:24px;background:var(--bg);color:var(--text)}.solid{border-bottom:1px solid var(--border)}.left{display:contents}.logo img{width:12.5vw;min-width:110px;height:auto}.links{display:flex;gap:4px;margin:auto;padding:5px;border:1px solid var(--border);background:var(--surface);border-radius:999px}.links a{padding:10px 18px;border-radius:999px;white-space:nowrap;font-size:clamp(14px,1.11vw,42px)}.links a.active{background:var(--nav-active-bg);color:var(--nav-active-text)}.right{display:flex;align-items:center;gap:8px}.logout{padding:10px;background:var(--surface);border-radius:999px;min-height:44px}@media(max-width:700px){.links{position:fixed;bottom:0;left:0;right:0;justify-content:space-around;border-radius:0;overflow:auto;z-index:110}.links a{padding:12px 8px}.nav{gap:8px}.right{gap:4px}}
-/* TV */
-@media(min-width:1600px){.links a{padding:14px 24px}.logout{min-height:52px;padding:14px 18px}}
+.nav { position: sticky; top: 0; z-index: 100; height: var(--nav-h); display: flex; align-items: center; gap: 24px; padding: 0 var(--inset); background: var(--bg); border-bottom: 1px solid transparent; transition: border-color var(--fast) var(--ease); }
+.solid { border-bottom-color: var(--border); }
+.brand, .right { flex: 1 0 0; min-width: max-content; display: flex; align-items: center; }
+.right { justify-content: flex-end; gap: 8px; }
+.logo { display: block; border-radius: 4px; }
+.logo img { width: clamp(110px, 12.5vw, 480px); height: auto; }
+
+.links { display: flex; gap: 4px; min-width: 0; padding: 5px; overflow-x: auto; scrollbar-width: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); }
+.links::-webkit-scrollbar { display: none; }
+.links a { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 18px; border-radius: var(--radius-pill); white-space: nowrap; font-size: clamp(14px, 1.11vw, 42px); transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
+.links a:hover { background: var(--surface-hover); }
+.links a:focus-visible { outline-offset: -3px; }
+.links a.active { background: var(--selected-bg); color: var(--selected-text); }
+.links a.active:focus-visible { outline-color: var(--selected-text); outline-offset: -5px; }
+.tabIcon { display: none; flex: none; width: 1.25em; height: 1.25em; }
+/* Noche: the hero runs under the nav until the page scrolls. */
+:global([data-theme="noche"]) .nav:not(.solid) { background: transparent; }
+
+.iconBtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; border-radius: var(--radius-pill); background: var(--surface); transition: background-color var(--fast) var(--ease); }
+.iconBtn:hover { background: var(--surface-hover); }
+.signOutLabel { display: none; }
+
+@media (min-width: 1200px) {
+  .tabIcon { display: block; }
+  /* An open search field needs the room; labels matter more than icons. */
+  .nav:has(input) .tabIcon { display: none; }
+  .signOutLabel { display: inline; font-size: clamp(14px, 1.11vw, 42px); }
+  .iconBtn:has(.signOutLabel) { padding: 0 16px; }
+}
+@media (min-width: 1600px) {
+  .links a { min-height: 48px; padding: 8px 24px; }
+  .iconBtn { min-width: 52px; min-height: 52px; }
+}
+
+/* Phone and tablet: libraries move to a bottom tab bar within thumb reach. */
+@media (max-width: 960px) {
+  .nav { gap: 8px; }
+  .links { position: fixed; z-index: 110; left: 0; right: 0; bottom: 0; gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 0; background: var(--bg); }
+  .links a { flex: 1 0 68px; min-width: 0; max-width: 160px; margin: 0 auto; flex-direction: column; justify-content: center; gap: 4px; min-height: 56px; padding: 6px 4px; border-radius: var(--radius-control); font-size: 12px; line-height: 16px; color: var(--text-muted); }
+  .links a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .links a.active { background: none; color: var(--text); font-weight: 600; }
+  .links a.active:focus-visible { outline-color: var(--focus-ring); outline-offset: -3px; }
+  .tabIcon { display: block; width: 20px; height: 20px; }
+}

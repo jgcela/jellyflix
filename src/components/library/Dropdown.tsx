@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import styles from './Dropdown.module.css';
 
 export default function Dropdown({ label, children }: { label: string; children: React.ReactNode }) {
@@ -14,8 +15,8 @@ export default function Dropdown({ label, children }: { label: string; children:
   }, [open]);
   return (
     <div className={styles.wrap} ref={ref}>
-      <button className={styles.trigger} onClick={() => setOpen((o) => !o)} aria-expanded={open}>{label} ▾</button>
-      {open && <div className={styles.menu} role="menu">{children}</div>}
+      <button className={styles.trigger} onClick={() => setOpen((o) => !o)} aria-expanded={open}>{label}<ChevronDown size={16} aria-hidden="true" /></button>
+      {open && <div className={styles.menu} role="group" aria-label={label}>{children}</div>}
     </div>
   );
 }

@@ -13,11 +13,13 @@ import { useFavorites } from '../hooks/api/useFavorites';
 import { useWatchlist } from '../hooks/api/useWatchlist';
 import { useHotNow } from '../hooks/api/useHotNow';
 import { useRecentlyAdded } from '../hooks/api/useRecentlyAdded';
+import { viewLabel } from '../lib/viewLabel';
 import styles from './Home.module.css';
 
 function LatestRow({ view, onOpen, onPlay }: { view: BaseItemDto; onOpen: (i: BaseItemDto) => void; onPlay: (i: BaseItemDto) => void }) {
   const { data = [] } = useLatestMedia(view.Id ?? '');
-  return <Row title={`Latest ${view.Name}`} items={data} onOpen={onOpen} onPlay={onPlay} />;
+  const shape = view.CollectionType === 'movies' || view.CollectionType === 'tvshows' ? 'poster' : 'wide';
+  return <Row shape={shape} title={`Latest ${viewLabel(view)}`} items={data} onOpen={onOpen} onPlay={onPlay} />;
 }
 
 export default function Home() {
@@ -43,15 +45,15 @@ export default function Home() {
     <div className={styles.page}>
       <TopNav />
       {hero && <Billboard item={hero} onPlay={onPlay} onMoreInfo={onOpen} />}
-      <div className={styles.rows}>
+      <main className={styles.rows}>
         {resumeQ.isLoading ? <RowSkeleton title="Continue watching" /> : <Row title="Continue watching" items={resumeQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
-        {nextUpQ.isLoading ? <RowSkeleton title="Next Up" /> : <Row title="Next Up" items={nextUpQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
-        {hotQ.isLoading ? <RowSkeleton title="Hot right now" /> : <Row title="Hot right now" items={hotQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
+        {nextUpQ.isLoading ? <RowSkeleton title="Next up" /> : <Row title="Next up" items={nextUpQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
+        {hotQ.isLoading ? <RowSkeleton shape="poster" title="Hot right now" /> : <Row shape="poster" title="Hot right now" items={hotQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
         {recentQ.isLoading ? <RowSkeleton title="Recently added" /> : <Row title="Recently added" items={recentQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />}
-        <Row title="My list" items={watchlist.items} onOpen={onOpen} onPlay={onPlay} />
+        <Row shape="poster" title="My list" items={watchlist.items} onOpen={onOpen} onPlay={onPlay} />
         {mediaViews.map((v) => <LatestRow key={v.Id} view={v} onOpen={onOpen} onPlay={onPlay} />)}
         <Row title="Favorites" items={favoritesQ.data ?? []} onOpen={onOpen} onPlay={onPlay} />
-      </div>
+      </main>
     </div>
   );
 }

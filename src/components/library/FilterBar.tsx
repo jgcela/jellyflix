@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import Dropdown from './Dropdown';
 import { DEFAULT_QUERY, type LibraryQuery, type SortField, type WatchedStatus } from '../../lib/library/query';
 import styles from './FilterBar.module.css';
@@ -21,9 +22,9 @@ export default function FilterBar({
           {(Object.keys(SORT_LABELS) as SortField[]).map((s) => <option key={s} value={s}>{SORT_LABELS[s]}</option>)}
         </select>
       </label>
-      <button className={styles.order} aria-label="Toggle sort order"
+      <button className={styles.order} aria-label={query.order === 'asc' ? 'Ascending order' : 'Descending order'} title="Change order"
         onClick={() => onChange({ ...query, order: query.order === 'asc' ? 'desc' : 'asc' })}>
-        {query.order === 'asc' ? '↑' : '↓'}
+        {query.order === 'asc' ? <ArrowUp size={18} /> : <ArrowDown size={18} />}
       </button>
 
       {facets && (
@@ -46,13 +47,13 @@ export default function FilterBar({
 
       <div className={styles.status} role="group" aria-label="Watched status">
         {STATUS.map((s) => (
-          <button key={s} aria-label={STATUS_LABELS[s]} className={query.status === s ? styles.active : ''}
+          <button key={s} aria-pressed={query.status === s} className={query.status === s ? styles.active : ''}
             onClick={() => onChange({ ...query, status: s })}>{STATUS_LABELS[s]}</button>
         ))}
       </div>
 
-      {!isDefault && <button className={styles.clear} onClick={() => onChange(DEFAULT_QUERY)}>Clear</button>}
-      <span className={styles.count}>{total} titles</span>
+      {!isDefault && <button className={styles.clear} onClick={() => onChange(DEFAULT_QUERY)}>Clear filters</button>}
+      <span className={styles.count}>{total.toLocaleString()} {total === 1 ? 'title' : 'titles'}</span>
     </div>
   );
 }

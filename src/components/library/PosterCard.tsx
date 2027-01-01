@@ -17,7 +17,7 @@ export default function PosterCard({ item, onOpen }: { item: BaseItemDto; onOpen
           <Img src={getPosterUrl(api, item, { width: 240 })} alt={label} />
           <ProgressBar percent={playedPercent(item)} />
         </div>
-        <div className={styles.title}>{label}</div>
+        <div className={styles.title} title={label}>{label}</div>
         {item.ProductionYear ? <div className={styles.year}>{item.ProductionYear}</div> : null}
       </button>
       <div className={styles.overlay}><ItemActions item={item} size="sm" /></div>
