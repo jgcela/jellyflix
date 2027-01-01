@@ -28,14 +28,14 @@ export default function App() {
       // Let ControlBar / Scrubber handle arrows when player is active
       const target = e.target as HTMLElement;
       if (
-        target instanceof HTMLInputElement ||
+        (target instanceof HTMLInputElement && (!/Tizen|SMART-TV/i.test(navigator.userAgent) || key === 'ArrowLeft' || key === 'ArrowRight')) ||
         target instanceof HTMLTextAreaElement ||
         target instanceof HTMLVideoElement ||
         target.closest('[data-player]')
       ) return;
 
       const nodes = Array.from(
-        document.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],[tabindex="0"]:not([tabindex="-1"])'),
+        document.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled):not([type="hidden"]):not([tabindex="-1"]),textarea:not(:disabled):not([tabindex="-1"]),[tabindex="0"]:not([tabindex="-1"])'),
       ).filter((n) => {
         const r = n.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
