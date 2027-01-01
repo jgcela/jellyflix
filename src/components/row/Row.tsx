@@ -7,6 +7,7 @@ import styles from './Row.module.css';
 export default function Row({
   title, items, onOpen, onPlay,
 }: { title: string; items: BaseItemDto[]; onOpen: (i: BaseItemDto) => void; onPlay: (i: BaseItemDto) => void }) {
+  const isTV = /Tizen|SMART-TV/i.test(navigator.userAgent);
   const stripRef = useRef<HTMLUListElement>(null);
   if (!items.length) return null;
   const page = (dir: 1 | -1) => {
@@ -17,7 +18,7 @@ export default function Row({
     <section className={styles.row}>
       <h2 className={styles.title}>{title}</h2>
       <div className={styles.viewport}>
-        <button className={`${styles.arrow} ${styles.left}`} aria-label="Scroll left" onClick={() => page(-1)}>‹</button>
+        {!isTV && <button className={`${styles.arrow} ${styles.left}`} aria-label="Scroll left" onClick={() => page(-1)}>‹</button>}
         <ul className={styles.strip} ref={stripRef}>
           {items.map((item) => (
             <li className={styles.cell} key={item.Id}>
@@ -25,7 +26,7 @@ export default function Row({
             </li>
           ))}
         </ul>
-        <button className={`${styles.arrow} ${styles.right}`} aria-label="Scroll right" onClick={() => page(1)}>›</button>
+        {!isTV && <button className={`${styles.arrow} ${styles.right}`} aria-label="Scroll right" onClick={() => page(1)}>›</button>}
       </div>
     </section>
   );
