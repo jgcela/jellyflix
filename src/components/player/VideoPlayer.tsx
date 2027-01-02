@@ -8,6 +8,7 @@ import { useApi } from '../../hooks/useApi';
 import type { PlaybackSession } from '../../hooks/player/usePlaybackSession';
 import type { Trickplay } from '../../lib/jellyfin/trickplay';
 import styles from './VideoPlayer.module.css';
+import { registerTizenPlaybackKeys } from '../../lib/player/remote';
 
 export default function VideoPlayer({
   session, poster, title, durationSeconds, onProgress, onBack, onError, onEngineState, trickplay,
@@ -24,6 +25,26 @@ export default function VideoPlayer({
   const [hover, setHover] = useState<{ seconds: number; x: number } | null>(null);
   const engine = useVideoEngine({ src: stream.url, isHls: stream.isHls, startSeconds: stream.startSeconds, onError: (msg) => onError?.(msg) });
   const { videoRef } = engine;
+
+  // Some TV browsers deliver dedicated playback buttons via Media Session,
+  // rather than DOM keydown. Register explicit actions where supported.
+  useEffect(() => {
+    const media = navigator.mediaSession;
+    if (!media?.setActionHandler) return;
+    const actions: [MediaSessionAction, MediaSessionActionHandler][] = [
+      ['play', () => engine.play()],
+      ['pause', () => engine.pause()],
+      ['seekbackward', (details) => engine.seekBy(-(details.seekOffset ?? 10))],
+      ['seekforward', (details) => engine.seekBy(details.seekOffset ?? 10)],
+    ];
+    const registered: MediaSessionAction[] = [];
+    for (const [action, handler] of actions) {
+      try { media.setActionHandler(action, handler); registered.push(action); } catch { /* unsupported */ }
+    }
+    return () => { for (const action of registered) { try { media.setActionHandler(action, null); } catch { /* unsupported */ } } };
+  }, [engine.play, engine.pause, engine.seekBy]);
+
+  useEffect(() => registerTizenPlaybackKeys(), []);
 
   // Focus the player wrapper on mount so Samsung TV remote key events fire immediately
   useEffect(() => { wrapRef.current?.focus(); }, []);

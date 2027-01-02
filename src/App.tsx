@@ -23,7 +23,7 @@ export default function App() {
 
     const handler = (e: KeyboardEvent) => {
       const key = ARROW_KEYS.has(e.key) ? e.key : SAMSUNG_ARROW[e.keyCode];
-      if (!key) return;
+      if (!key || e.defaultPrevented || document.querySelector('[data-player]')) return;
 
       // Let ControlBar / Scrubber handle arrows when player is active
       const target = e.target as HTMLElement;

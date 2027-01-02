@@ -31,3 +31,9 @@
   .volume { display: none; } /* phones have hardware volume keys */
   .time { margin-left: 4px; font-size: 13px; }
 }
+
+.wrap[data-remote-navigation="true"] button:focus,
+.wrap[data-remote-navigation="true"] [role="slider"]:focus,
+.wrap[data-remote-navigation="true"] input[type="range"]:focus { outline: 2px solid var(--media-text); outline-offset: 2px; }
+
+.wrap[data-remote-navigation="true"] [data-slider-adjusting="true"]:focus { outline-style: dashed; }
