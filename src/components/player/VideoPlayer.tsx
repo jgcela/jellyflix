@@ -52,15 +52,15 @@ export default function VideoPlayer({
   const onProgressRef = useRef(onProgress); onProgressRef.current = onProgress;
   useEffect(() => {
     const video = videoRef.current; if (!video) return;
-    const tick = () => onProgressRef.current(video.currentTime, video.paused);
+    const tick = () => onProgressRef.current(engine.getPosition(), video.paused);
     const id = window.setInterval(tick, 10_000);
-    const report = () => onProgressRef.current(video.currentTime, video.paused);
+    const report = () => onProgressRef.current(engine.getPosition(), video.paused);
     // timeupdate (~4Hz) keeps the parent's live position current for renegotiation;
     // Watch throttles the actual server report. pause/play/seeked report immediately.
     video.addEventListener('timeupdate', report);
     video.addEventListener('pause', report); video.addEventListener('play', report); video.addEventListener('seeked', report);
     return () => { window.clearInterval(id); video.removeEventListener('timeupdate', report); video.removeEventListener('pause', report); video.removeEventListener('play', report); video.removeEventListener('seeked', report); };
-  }, [videoRef]);
+  }, [videoRef, engine.getPosition]);
 
   useEffect(() => {
     onEngineState?.(engine.state);
@@ -114,7 +114,7 @@ export default function VideoPlayer({
         serverUrl={appSession.serverUrl} token={appSession.accessToken} />
       <ControlBar
         engine={engine} title={title} onBack={onBack} onScrub={onScrub} onHover={setHover} menuOpen={menuOpen} extras={extras}
-        loading={loading} resumeSeconds={stream.startSeconds} fallbackDuration={durationSeconds}
+        loading={loading} notice={session.notice} resumeSeconds={stream.startSeconds} fallbackDuration={durationSeconds}
         bubbleSlot={<TrickplayBubble trickplay={trickplay ?? null} serverUrl={appSession.serverUrl} token={appSession.accessToken} hover={hover} />}
       />
     </div>

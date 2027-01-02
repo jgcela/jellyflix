@@ -34,3 +34,5 @@
 .wrap [data-remote-focused="true"] { outline: 3px solid var(--media-text); outline-offset: 3px; }
 .wrap [data-remote-focused="true"][data-slider-adjusting="true"] { outline-style: dashed; }
 .remoteStatus { margin-left: auto; font-size: 12px; color: var(--media-muted); white-space: nowrap; }
+
+.playbackNotice { align-self: flex-end; padding: 5px 8px; background: rgba(0,0,0,.65); border-radius: 5px; font-size: 14px; }

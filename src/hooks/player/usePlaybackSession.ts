@@ -9,7 +9,7 @@ import { measureBandwidth } from '../../lib/jellyfin/bitrate';
 
 export type SessionStream = { url: string; isHls: boolean; startSeconds: number };
 export type PlaybackSession = {
-  stream: SessionStream | null; error: string | null;
+  stream: SessionStream | null; error: string | null; notice?: string | null;
   playId: string; playSessionId: string;
   audioTracks: AudioTrack[]; subtitleTracks: SubtitleTrack[];
   audioIndex?: number; subtitleIndex?: number; mediaSource: MediaSourceInfo | null;
@@ -26,6 +26,7 @@ export function usePlaybackSession(rawItemId: string, getPosition: () => number)
   const { data: item } = useItem(rawItemId);
   const [stream, setStream] = useState<SessionStream | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [mediaSource, setMediaSource] = useState<MediaSourceInfo | null>(null);
   const [audioIndex, setAudioIndex] = useState<number | undefined>();
   const [subtitleIndex, setSubtitleIndex] = useState<number | undefined>();
@@ -36,7 +37,13 @@ export function usePlaybackSession(rawItemId: string, getPosition: () => number)
   const msIdRef = useRef<string | undefined>(undefined);
   const startedFor = useRef<string | null>(null);
   const negId = useRef(0);
-  const negotiationBusy = useRef(false);
+  const epoch = useRef(0);
+  const negotiationBusy = useRef(0);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const forcedTrackStream = useRef(false);
+  const bitrateRef = useRef(0);
+  const itemRef = useRef(item);
+  itemRef.current = item;
   // Current audio selection, mirrored for renegotiate's stable closure. A bitrate-only
   // renegotiation (automatic ABR shift) omits audioStreamIndex; without carrying the
   // current selection forward, the server would rebuild the stream with the default
@@ -51,10 +58,11 @@ export function usePlaybackSession(rawItemId: string, getPosition: () => number)
   const mediaSourceRef = useRef<MediaSourceInfo | null>(null);
   mediaSourceRef.current = mediaSource;
 
-  const apply = useCallback((ms: MediaSourceInfo, playSessionId: string, playId: string, position: number) => {
-    const resolved = resolveStreamUrl(serverUrl, accessToken, playId, ms, getDeviceId());
+  const apply = useCallback((ms: MediaSourceInfo, playSessionId: string, playId: string, position: number, selection?: NegotiateParams) => {
+    const resolved = resolveStreamUrl(serverUrl, accessToken, playId, ms, getDeviceId(), selection);
     playRef.current = { playId, playSessionId };
     msIdRef.current = ms.Id ?? undefined;
+    mediaSourceRef.current = ms;
     setMediaSource(ms);
     setStream({ ...resolved, startSeconds: position });
     // Absolute timeline for both HLS and direct: the client seeks to `position`
@@ -70,21 +78,24 @@ export function usePlaybackSession(rawItemId: string, getPosition: () => number)
 
   // initial negotiate, once per rawItemId, after item load
   useEffect(() => {
-    if (!item?.Id || startedFor.current === rawItemId) return;
+    const initialItem = itemRef.current;
+    if (!initialItem?.Id || startedFor.current === rawItemId) return;
     startedFor.current = rawItemId; // claim synchronously, before any await; released in cleanup (StrictMode-safe)
-    let active = true; setError(null);
+    let active = true; setError(null); setNotice(null); forcedTrackStream.current = false;
     (async () => {
       const bw = await measureBandwidth(api);
       setBandwidth(bw);
       setCurrentBitrate(bw);
-      const { id: playId, startTicks } = await resolvePlayableItem(api, userId, item);
+      const { id: playId, startTicks } = await resolvePlayableItem(api, userId, initialItem);
       // Negotiate original quality first; a short bandwidth probe must not force 4K transcoding.
       const originalBitrate = Math.max(120_000_000, bw);
       const { mediaSource: ms, playSessionId } = await fetchPlaybackInfo(api, userId, playId, { startTicks, maxBitrate: originalBitrate });
-      if (active) setCurrentBitrate(originalBitrate);
+      if (active) { bitrateRef.current = originalBitrate; setCurrentBitrate(originalBitrate); }
       if (!active) return;
-      setAudioIndex(defaultAudioIndex(ms));
-      setSubtitleIndex(defaultSubtitleIndex(ms));
+      audioIndexRef.current = defaultAudioIndex(ms);
+      subtitleIndexRef.current = defaultSubtitleIndex(ms);
+      setAudioIndex(audioIndexRef.current);
+      setSubtitleIndex(subtitleIndexRef.current);
       apply(ms, playSessionId, playId, startTicks / 10_000_000);
     })().catch((e: unknown) => { if (active) setError(e instanceof Error ? e.message : 'This title can\'t be played right now.'); });
     // Release the claim on cleanup (not just `active`): under React 18 StrictMode
@@ -92,8 +103,8 @@ export function usePlaybackSession(rawItemId: string, getPosition: () => number)
     // `active = false`, and without releasing the claim here the second setup would
     // early-return above and apply() would never run, leaving playback stuck on
     // "Preparing...". Production (no StrictMode double-invoke) still negotiates once.
-    return () => { active = false; startedFor.current = null; };
-  }, [item, rawItemId, api, userId, apply]);
+    return () => { active = false; startedFor.current = null; ++negId.current; ++epoch.current; };
+  }, [item?.Id, rawItemId, api, userId, apply]);
 
   // Carry the current burned-in subtitle through a renegotiation that doesn't name one
   // (e.g. an ABR bitrate shift). External subs are client-side, so leave them out.
@@ -104,55 +115,89 @@ export function usePlaybackSession(rawItemId: string, getPosition: () => number)
     return cur && cur.deliveryMethod !== 'External' ? idx : undefined;
   }, []);
 
-  const renegotiate = useCallback(async (p: NegotiateParams & { position: number }) => {
-    if (negotiationBusy.current || !playRef.current.playSessionId) return;
-    negotiationBusy.current = true;
-    try {
-    const myId = ++negId.current;
-    const { playId, playSessionId } = playRef.current;
-    await stopEncoding(api, getDeviceId(), playSessionId);
-    const { mediaSource: ms, playSessionId: nps } = await fetchPlaybackInfo(api, userId, playId, {
-      startTicks: Math.round(p.position * 10_000_000),
-      maxBitrate: p.maxBitrate,
-      audioStreamIndex: p.audioStreamIndex ?? audioIndexRef.current,
-      subtitleStreamIndex: p.subtitleStreamIndex ?? preservedSubtitleIndex(),
-      mediaSourceId: msIdRef.current,
-    });
-    if (myId !== negId.current) return; // superseded
-    if (p.maxBitrate !== undefined) setCurrentBitrate(p.maxBitrate);
-    apply(ms, nps, playId, p.position);
-    } finally {
-      negotiationBusy.current = false;
+  const perform = useCallback(async (p: NegotiateParams & { position: number }, manual: boolean): Promise<boolean> => {
+    if (!playRef.current.playSessionId) {
+      if (manual) setNotice('Playback session unavailable.');
+      return false;
     }
+    if (!manual && negotiationBusy.current > 0) return false;
+    negotiationBusy.current++;
+    const requestedEpoch = epoch.current;
+    const run = async () => {
+      if (requestedEpoch !== epoch.current) return false;
+      const myId = ++negId.current;
+      const { playId, playSessionId } = playRef.current;
+      const forceTrackStream = p.forceTrackStream || forcedTrackStream.current;
+      const audioStreamIndex = p.audioStreamIndex ?? audioIndexRef.current;
+      const subtitleStreamIndex = p.subtitleStreamIndex ?? preservedSubtitleIndex() ?? (forceTrackStream ? -1 : undefined);
+      const params: NegotiateParams = {
+        startTicks: Math.round(Math.max(0, p.position) * 10_000_000),
+        maxBitrate: p.maxBitrate ?? (bitrateRef.current || undefined),
+        audioStreamIndex, subtitleStreamIndex, mediaSourceId: msIdRef.current,
+        ...(forceTrackStream ? { forceTrackStream: true } : {}),
+      };
+      try {
+        const { mediaSource: ms, playSessionId: nps } = await fetchPlaybackInfo(api, userId, playId, params);
+        if (myId !== negId.current || requestedEpoch !== epoch.current) return false;
+        // Validate/resolve the new source before stopping the previous one.
+        apply(ms, nps, playId, p.position, params);
+        forcedTrackStream.current = !!forceTrackStream;
+        if (p.maxBitrate !== undefined) { bitrateRef.current = p.maxBitrate; setCurrentBitrate(p.maxBitrate); }
+        if (p.audioStreamIndex !== undefined) {
+          audioIndexRef.current = p.audioStreamIndex;
+          setAudioIndex(p.audioStreamIndex);
+        }
+        if (p.subtitleStreamIndex !== undefined) {
+          const value = p.subtitleStreamIndex >= 0 ? p.subtitleStreamIndex : undefined;
+          subtitleIndexRef.current = value;
+          setSubtitleIndex(value);
+        }
+        if (playSessionId !== nps) void stopEncoding(api, getDeviceId(), playSessionId);
+        setNotice(null);
+        return true;
+      } catch (e) {
+        if (myId === negId.current && manual) setNotice(e instanceof Error ? e.message : 'Could not change playback track.');
+        return false;
+      }
+    };
+    const task = queue.current.then(run, run);
+    queue.current = task;
+    try { return await task; } finally { negotiationBusy.current--; }
   }, [api, userId, apply, preservedSubtitleIndex]);
 
+  const renegotiate = useCallback(async (p: NegotiateParams & { position: number }) => {
+    await perform(p, false);
+  }, [perform]);
+
   const setAudioTrack = useCallback(async (index: number) => {
-    setAudioIndex(index);
-    await renegotiate({ audioStreamIndex: index, position: getPosition() });
-  }, [renegotiate, getPosition]);
+    if (index === audioIndexRef.current && negotiationBusy.current === 0) return;
+    setNotice('Changing audio…');
+    await perform({ audioStreamIndex: index, forceTrackStream: true, position: getPosition() }, true);
+  }, [perform, getPosition]);
 
   const setSubtitleTrack = useCallback(async (index: number | null) => {
-    if (index == null) {
-      // Off: only renegotiate if the currently-selected subtitle was burned into the
-      // transcode (Encode). An External (client-side <track>) sub - or no sub at all -
-      // needs no server round-trip; just clear the selection.
-      const current = mediaSource && subtitleIndex != null
-        ? getSubtitleTracks(mediaSource).find((t) => t.index === subtitleIndex)
-        : undefined;
-      setSubtitleIndex(undefined);
-      if (!current || current.deliveryMethod === 'External') return;
-      await renegotiate({ subtitleStreamIndex: -1, position: getPosition() });
+    const target = index == null ? undefined : getSubtitleTracks(mediaSourceRef.current ?? {}).find(t => t.index === index);
+    const current = preservedSubtitleIndex();
+    if (index == null && current == null || target?.deliveryMethod === 'External' && current == null) {
+      const value = index ?? undefined;
+      subtitleIndexRef.current = value;
+      setSubtitleIndex(value);
+      setNotice(null);
       return;
     }
-    setSubtitleIndex(index);
-    const target = mediaSource ? getSubtitleTracks(mediaSource).find((t) => t.index === index) : undefined;
-    // External subs render client-side (VideoPlayer swaps the <track>); no renegotiation.
-    if (target && target.deliveryMethod === 'External') return;
-    await renegotiate({ subtitleStreamIndex: index, position: getPosition() });
-  }, [renegotiate, getPosition, mediaSource, subtitleIndex]);
+    // Turning off burned-in subtitles or replacing them with external ones
+    // requires a new stream without the old burned image.
+    setNotice('Changing subtitles…');
+    const external = target?.deliveryMethod === 'External';
+    const ok = await perform({ subtitleStreamIndex: external ? -1 : index ?? -1, forceTrackStream: true, position: getPosition() }, true);
+    if (ok && external) {
+      subtitleIndexRef.current = index ?? undefined;
+      setSubtitleIndex(index ?? undefined);
+    }
+  }, [perform, getPosition, preservedSubtitleIndex]);
 
   return {
-    stream, error, playId: playRef.current.playId, playSessionId: playRef.current.playSessionId,
+    stream, error, notice, playId: playRef.current.playId, playSessionId: playRef.current.playSessionId,
     audioTracks: mediaSource ? getAudioTracks(mediaSource) : [],
     subtitleTracks: mediaSource ? getSubtitleTracks(mediaSource) : [],
     audioIndex, subtitleIndex, mediaSource, bandwidth, currentBitrate, isTranscoding: stream?.isHls ?? false,

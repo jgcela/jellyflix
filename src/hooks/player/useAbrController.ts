@@ -4,7 +4,7 @@ import { decideAbrAction } from '../../lib/player/abr';
 
 export function useAbrController(args: {
   engineState: EngineState; getPosition: () => number;
-  bandwidth: number; currentBitrate: number; isTranscoding: boolean;
+  bandwidth: number; currentBitrate: number; isTranscoding: boolean; streamKey?: string;
   onShift: (targetBitrate: number) => void;
 }): void {
   const ref = useRef(args); ref.current = args;
@@ -12,11 +12,21 @@ export function useAbrController(args: {
   const lastStallCount = useRef(0);
   const lastShift = useRef(0);
   const lastPlayingStall = useRef(Date.now());
+  const streamChangedAt = useRef(Date.now());
+  const lastStream = useRef(args.streamKey);
 
   useEffect(() => {
     const id = window.setInterval(() => {
       const a = ref.current;
       const now = Date.now();
+      if (a.streamKey !== lastStream.current) {
+        lastStream.current = a.streamKey;
+        streamChangedAt.current = now;
+        stallAt.current = [];
+        lastStallCount.current = a.engineState.stallCount;
+      }
+      // Never replace a newly negotiated stream before it has loaded/seeking settled.
+      if (a.engineState.paused || (a.streamKey && now - streamChangedAt.current < 20000)) return;
       if (a.engineState.stallCount > lastStallCount.current) {
         stallAt.current.push(now); lastStallCount.current = a.engineState.stallCount; lastPlayingStall.current = now;
       }

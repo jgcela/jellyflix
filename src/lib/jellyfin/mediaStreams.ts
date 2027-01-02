@@ -33,7 +33,7 @@ export function defaultAudioIndex(ms: MediaSourceInfo): number | undefined {
 }
 
 export function defaultSubtitleIndex(ms: MediaSourceInfo): number | undefined {
-  if (ms.DefaultSubtitleStreamIndex != null) return ms.DefaultSubtitleStreamIndex;
+  if (ms.DefaultSubtitleStreamIndex != null) return ms.DefaultSubtitleStreamIndex >= 0 ? ms.DefaultSubtitleStreamIndex : undefined;
   const forced = getSubtitleTracks(ms).find((t) => t.isForced);
   return forced?.index;
 }

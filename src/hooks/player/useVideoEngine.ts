@@ -14,7 +14,7 @@ export type VideoEngine = {
   videoRef: React.RefObject<HTMLVideoElement>;
   state: EngineState;
   play(): void; pause(): void; togglePlay(): void;
-  seek(s: number): void; seekBy(delta: number): void;
+  seek(s: number): void; seekBy(delta: number): void; getPosition(): number;
   setVolume(v: number): void; toggleMute(): void; requestFullscreen(): void;
 };
 
@@ -29,15 +29,43 @@ export function useVideoEngine(opts: { src: string; isHls: boolean; startSeconds
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
   const [state, setState] = useState<EngineState>(INITIAL);
+  const pendingSeek = useRef<number | null>(null);
+  const wantsPlayback = useRef(true);
+  const getPosition = useCallback(() => pendingSeek.current ?? videoRef.current?.currentTime ?? 0, []);
+  const trySeek = useCallback(() => {
+    const video = videoRef.current;
+    const target = pendingSeek.current;
+    if (!video || target === null) return;
+    try {
+      const duration = video.duration;
+      video.currentTime = Number.isFinite(duration) && duration > 0 ? Math.min(duration, target) : target;
+    } catch { /* native TV may not seek until metadata/canplay */ }
+  }, []);
 
   // Source attach + hls lifecycle
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    pendingSeek.current = startSeconds > 0 ? startSeconds : null;
+    video.autoplay = wantsPlayback.current;
+    // Register before attaching the source. Native HLS (Tizen/Safari) needs
+    // the same resume seek as progressive video; wait until it can accept it.
+    const onReady = () => {
+      if (pendingSeek.current !== null) trySeek();
+      if (!wantsPlayback.current && !video.paused) video.pause();
+    };
+    const confirmSeek = () => {
+      const target = pendingSeek.current;
+      if (target !== null && Math.abs(video.currentTime - target) < 1.5) pendingSeek.current = null;
+    };
+    const readyEvents = ['loadedmetadata', 'loadeddata', 'canplay', 'playing'] as const;
+    readyEvents.forEach(e => video.addEventListener(e, onReady));
+    video.addEventListener('seeked', confirmSeek);
+    video.addEventListener('timeupdate', confirmSeek);
     let hls: Hls | undefined;
-    if (isHls && Hls.isSupported()) {
-      // startPosition seeks the transcode to the resume point. Jellyfin's HLS manifest is
-      // absolute (full duration), so without this a resumed episode plays from the start.
+    const tv = /Tizen|SMART-TV/i.test(navigator.userAgent) || !!(window as Window & { tizen?: unknown }).tizen;
+    const nativeHls = tv && !!video.canPlayType('application/vnd.apple.mpegurl');
+    if (isHls && !nativeHls && Hls.isSupported()) {
       hls = new Hls({ startPosition: startSeconds > 0 ? startSeconds : -1 });
       hls.loadSource(src);
       hls.attachMedia(video);
@@ -50,10 +78,13 @@ export function useVideoEngine(opts: { src: string; isHls: boolean; startSeconds
     } else {
       video.src = src;
     }
-    const onLoaded = () => { if (!isHls && startSeconds > 0) video.currentTime = startSeconds; };
-    video.addEventListener('loadedmetadata', onLoaded);
-    return () => { video.removeEventListener('loadedmetadata', onLoaded); hls?.destroy(); };
-  }, [src, isHls, startSeconds]);
+    return () => {
+      readyEvents.forEach(e => video.removeEventListener(e, onReady));
+      video.removeEventListener('seeked', confirmSeek);
+      video.removeEventListener('timeupdate', confirmSeek);
+      hls?.destroy();
+    };
+  }, [src, isHls, startSeconds, trySeek]);
 
   // State sync
   useEffect(() => {
@@ -62,7 +93,7 @@ export function useVideoEngine(opts: { src: string; isHls: boolean; startSeconds
     const sync = () => setState((s) => ({
       ...s,
       paused: video.paused,
-      currentTime: video.currentTime,
+      currentTime: getPosition(),
       duration: Number.isFinite(video.duration) ? video.duration : 0,
       bufferedEnd: video.buffered.length ? video.buffered.end(video.buffered.length - 1) : 0,
       volume: video.volume, muted: video.muted, readyState: video.readyState,
@@ -82,13 +113,20 @@ export function useVideoEngine(opts: { src: string; isHls: boolean; startSeconds
       video.removeEventListener('stalled', onWaiting);
       video.removeEventListener('playing', onPlaying);
     };
-  }, [src]);
+  }, [src, getPosition]);
 
-  const play = useCallback(() => { void videoRef.current?.play().catch(() => {}); }, []);
-  const pause = useCallback(() => videoRef.current?.pause(), []);
-  const togglePlay = useCallback(() => { const v = videoRef.current; if (!v) return; if (v.paused) void v.play().catch(() => {}); else v.pause(); }, []);
-  const seek = useCallback((s: number) => { const v = videoRef.current; if (v) v.currentTime = Math.max(0, s); }, []);
-  const seekBy = useCallback((d: number) => { const v = videoRef.current; if (v) v.currentTime = Math.max(0, Math.min(v.duration || Infinity, v.currentTime + d)); }, []);
+  const play = useCallback(() => { wantsPlayback.current = true; const v = videoRef.current; if (v) { v.autoplay = true; void v.play()?.catch(() => {}); } }, []);
+  const pause = useCallback(() => { wantsPlayback.current = false; const v = videoRef.current; if (v) { v.autoplay = false; v.pause(); } }, []);
+  const togglePlay = useCallback(() => { const v = videoRef.current; if (v?.paused) play(); else pause(); }, [play, pause]);
+  const seek = useCallback((s: number) => {
+    const v = videoRef.current;
+    if (!v || !Number.isFinite(s)) return;
+    const duration = v.duration;
+    pendingSeek.current = Math.max(0, Number.isFinite(duration) && duration > 0 ? Math.min(duration, s) : s);
+    trySeek();
+    setState(old => ({ ...old, currentTime: getPosition() }));
+  }, [trySeek, getPosition]);
+  const seekBy = useCallback((d: number) => seek(getPosition() + d), [seek, getPosition]);
   const setVolume = useCallback((val: number) => { const v = videoRef.current; if (v) { v.volume = Math.max(0, Math.min(1, val)); v.muted = val === 0; } }, []);
   const toggleMute = useCallback(() => { const v = videoRef.current; if (v) v.muted = !v.muted; }, []);
   const requestFullscreen = useCallback(() => {
@@ -102,5 +140,5 @@ export function useVideoEngine(opts: { src: string; isHls: boolean; startSeconds
     void (target as HTMLElement).requestFullscreen?.().catch(() => {});
   }, []);
 
-  return { videoRef: videoRef as React.RefObject<HTMLVideoElement>, state, play, pause, togglePlay, seek, seekBy, setVolume, toggleMute, requestFullscreen };
+  return { videoRef: videoRef as React.RefObject<HTMLVideoElement>, state, play, pause, togglePlay, seek, seekBy, getPosition, setVolume, toggleMute, requestFullscreen };
 }

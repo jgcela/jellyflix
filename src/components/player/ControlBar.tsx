@@ -8,12 +8,12 @@ import { focusControl, isArrow, playerKey, playerRows, rowTarget, trackColumns, 
 import styles from './ControlBar.module.css';
 
 export default function ControlBar({
-  engine, title, onBack, onScrub, onHover, menuOpen, extras, bubbleSlot, loading, resumeSeconds, fallbackDuration,
+  engine, title, onBack, onScrub, onHover, menuOpen, extras, bubbleSlot, loading, resumeSeconds, fallbackDuration, notice,
 }: {
   engine: VideoEngine; title: string; onBack: () => void;
   onScrub: (s: number) => void; onHover: (info: { seconds: number; x: number } | null) => void;
   menuOpen: boolean; extras: React.ReactNode; bubbleSlot?: React.ReactNode;
-  loading?: boolean; resumeSeconds?: number; fallbackDuration?: number;
+  loading?: boolean; resumeSeconds?: number; fallbackDuration?: number; notice?: string | null;
 }) {
   const { state } = engine;
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -31,7 +31,7 @@ export default function ControlBar({
   const { visible, ping } = useAutoHide(!state.paused && !menuOpen && !loading, remoteMode ? 10000 : 3000);
   // Before the video has seeked to the resume point (currentTime still 0), show the resume
   // position and the item's known runtime so the scrubber starts AT the resume spot, not 0.
-  const displayTime = state.currentTime > 0 ? state.currentTime : (resumeSeconds ?? 0);
+  const displayTime = state.currentTime > 0 || state.readyState > 0 || state.duration > 0 ? state.currentTime : (resumeSeconds ?? 0);
   const displayDuration = state.duration > 0 ? state.duration : (fallbackDuration ?? 0);
 
   useEffect(() => {
@@ -71,8 +71,8 @@ export default function ControlBar({
         setRemoteMode(true);
         const start = !visible && !menuOpen ? defaultControl : active;
         if (!start) return;
-        // OK explicitly enters slider adjustment. Otherwise every arrow navigates.
-        if (visible && adjustmentRef.current === active && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+        // Left/right on the focused progress bar seek directly. Up/down always navigate.
+        if (visible && (key === 'ArrowLeft' || key === 'ArrowRight')) {
           const sign = key === 'ArrowRight' ? 1 : -1;
           if (active.matches('[role="slider"][aria-label="Seek"]')) {
             if (displayDuration > 0) onScrub(Math.max(0, Math.min(displayDuration, displayTime + sign * (e.shiftKey ? 60 : 10))));
@@ -160,7 +160,7 @@ export default function ControlBar({
       <div className={styles.top} data-player-row>
         <button className={styles.back} onClick={onBack}><ChevronLeft size={22} /> Back</button>
         <span className={styles.title}>{title}</span>
-        <span className={styles.remoteStatus}>TV r2{remoteStatus ? " · " + remoteStatus : ""}</span>
+        <span className={styles.remoteStatus}>TV r3{remoteStatus ? " · " + remoteStatus : ""}</span>
       </div>
       <div className={styles.center} data-player-row>
         {loading && <div className={styles.spinner} aria-label="Loading" role="status" />}
@@ -169,6 +169,7 @@ export default function ControlBar({
         </button>
       </div>
       <div className={styles.bottom}>
+        {notice && <div className={styles.playbackNotice} role="status">{notice}</div>}
         <div className={styles.scrubRow} data-player-row>
           {bubbleSlot}
           <Scrubber currentTime={displayTime} duration={displayDuration} bufferedEnd={state.bufferedEnd} onScrub={onScrub} onHover={onHover} />

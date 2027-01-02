@@ -25,3 +25,29 @@ test('togglePlay + seekBy operate on the element', () => {
   act(() => eng!.seekBy(10));
   expect(v.currentTime).toBe(40);
 });
+
+test('native HLS resumes after metadata and retries a seek not accepted until canplay', () => {
+  let eng: ReturnType<typeof useVideoEngine> | null = null;
+  function P({ src, start }: { src: string; start: number }) {
+    eng = useVideoEngine({ src, isHls: true, startSeconds: start, onError: () => {} });
+    return <video ref={eng.videoRef} />;
+  }
+  const { rerender } = render(<P src="http://x/master.m3u8" start={300} />);
+  const v = document.querySelector('video')!;
+  let current = 0, ready = false;
+  Object.defineProperty(v, 'currentTime', { configurable: true, get: () => current, set: (value: number) => { if (ready) current = value; } });
+  act(() => v.dispatchEvent(new Event('loadedmetadata')));
+  expect(current).toBe(0);
+  expect(eng!.getPosition()).toBe(300);
+  ready = true;
+  act(() => v.dispatchEvent(new Event('canplay')));
+  expect(current).toBe(300);
+  act(() => v.dispatchEvent(new Event('seeked')));
+  act(() => eng!.seekBy(10));
+  expect(current).toBe(310);
+  act(() => v.dispatchEvent(new Event('seeked')));
+  rerender(<P src="http://x/new.m3u8" start={310} />);
+  current = 0;
+  act(() => v.dispatchEvent(new Event('loadedmetadata')));
+  expect(current).toBe(310);
+});

@@ -53,3 +53,13 @@ test('setup runs exactly once as item transitions from undefined to loaded (no d
   expect(reportStart).toHaveBeenCalledTimes(1);
   expect(fetchPlaybackInfo).toHaveBeenCalledWith({}, 'u', 'm1', { maxBitrate: 120_000_000, startTicks: 500 });
 });
+
+test('same item refetch does not renegotiate playback from its old saved position', async () => {
+  fetchPlaybackInfo.mockClear();
+  itemData = { Id: 'm1', Type: 'Movie', UserData: { PlaybackPositionTicks: 12345 } } as BaseItemDto;
+  const { rerender } = render(<Watch />);
+  await waitFor(() => expect(fetchPlaybackInfo).toHaveBeenCalledTimes(1));
+  itemData = { ...itemData, UserData: { PlaybackPositionTicks: 54321 } };
+  rerender(<Watch />);
+  expect(fetchPlaybackInfo).toHaveBeenCalledTimes(1);
+});
