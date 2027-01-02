@@ -4,6 +4,7 @@ import type { VideoEngine } from '../../hooks/player/useVideoEngine';
 import { useAutoHide } from '../../hooks/player/useAutoHide';
 import Scrubber from './Scrubber';
 import { formatTime } from '../../lib/format';
+import { directionalTarget, focusableControls, focusControl, isArrow, playerKey } from '../../lib/player/remote';
 import styles from './ControlBar.module.css';
 
 function VolumeIcon({ muted, volume }: { muted: boolean; volume: number }) {
@@ -22,6 +23,7 @@ export default function ControlBar({
 }) {
   const { state } = engine;
   const wrapRef = useRef<HTMLDivElement>(null);
+  const adjustmentRef = useRef<HTMLElement | null>(null);
   // Keep the controls (and the loading spinner) visible while loading/stalled — auto-hide
   // only during smooth playback, not while the user is waiting for the stream.
   const { visible, ping } = useAutoHide(!state.paused && !menuOpen && !loading);
@@ -32,118 +34,107 @@ export default function ControlBar({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const key = playerKey(e);
+      const wrap = wrapRef.current;
+      if (!key || !wrap || e.altKey || e.ctrlKey || e.metaKey) return;
+
+      // Capture before native sliders, React handlers and global navigation.
+      e.preventDefault();
+      e.stopImmediatePropagation();
       ping();
-      // TV arrows navigate controls, not playback shortcuts.
-      const tv = /Tizen|SMART-TV/i.test(navigator.userAgent);
-      const key = ({37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown'} as Record<number,string>)[e.keyCode] || e.key;
-      if (tv && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key)) {
-        e.preventDefault();
-        e.stopPropagation();
-        const root = menuOpen ? wrapRef.current?.querySelector('[role="dialog"]') : wrapRef.current;
-        const nodes = Array.from(root?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []).filter(n => {
-          const r = n.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden';
-        });
-        const active = document.activeElement as HTMLButtonElement;
-        if (!nodes.includes(active)) {
-          (nodes.find(n => n.getAttribute('aria-label') === 'Audio and subtitles') ?? nodes[0])?.focus();
+      const active = document.activeElement as HTMLElement;
+      const clearAdjustment = () => {
+        adjustmentRef.current?.removeAttribute('data-slider-adjusting');
+        adjustmentRef.current = null;
+      };
+      if (adjustmentRef.current !== active || !visible || menuOpen) clearAdjustment();
+      const dialog = wrap.querySelector<HTMLElement>('[role="dialog"]');
+      const nodes = focusableControls(dialog ?? wrap);
+      const defaultControl = dialog
+        ? dialog.querySelector<HTMLElement>('button[aria-pressed="true"]') ?? nodes[0]
+        : wrap.querySelector<HTMLElement>('[data-player-primary]') ?? nodes[0];
+
+      if (isArrow(key)) {
+        wrap.dataset.remoteNavigation = 'true';
+        if ((!visible && !menuOpen) || !nodes.includes(active)) {
+          focusControl(defaultControl);
           return;
         }
-        const a = active.getBoundingClientRect();
-        const horizontal = key === 'ArrowLeft' || key === 'ArrowRight';
-        const sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
-        let best: HTMLButtonElement | undefined;
-        let score = Infinity;
-        for (const n of nodes) {
-          if (n === active) continue;
-          const b = n.getBoundingClientRect();
-          const dx = b.left + b.width / 2 - a.left - a.width / 2;
-          const dy = b.top + b.height / 2 - a.top - a.height / 2;
-          const primary = (horizontal ? dx : dy) * sign;
-          const s = primary + Math.abs(horizontal ? dy : dx) * 3;
-          if (primary > 2 && s < score) { best = n; score = s; }
+        // OK explicitly enters slider adjustment. Otherwise every arrow navigates.
+        if (adjustmentRef.current === active && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+          const sign = key === 'ArrowRight' ? 1 : -1;
+          if (active.matches('[role="slider"][aria-label="Seek"]')) {
+            if (displayDuration > 0) onScrub(Math.max(0, Math.min(displayDuration, displayTime + sign * (e.shiftKey ? 60 : 10))));
+            return;
+          }
+          if (active.matches('input[type="range"][aria-label="Volume"]')) {
+            engine.setVolume(Math.max(0, Math.min(1, (state.muted ? 0 : state.volume) + sign * 0.05)));
+            return;
+          }
         }
-        best?.focus();
+        clearAdjustment();
+        focusControl(directionalTarget(nodes, active, key));
         return;
       }
-      // Samsung Tizen remote keycodes + standard keyboard
-      switch (e.key) {
-        // Play/Pause
-        case ' ':
-        case 'k':
-        case 'MediaPlay':
-        case 'MediaPause':
-        case 'MediaPlayPause':
-          e.preventDefault();
-          e.stopPropagation();
+
+      if (e.repeat && ['OK', 'Toggle', 'Play', 'Pause', 'Back', 'Mute', 'Fullscreen'].includes(key)) return;
+      if (key === 'OK') {
+        wrap.dataset.remoteNavigation = 'true';
+        if (menuOpen) {
+          if (nodes.includes(active) && active.matches('button')) active.click();
+          else focusControl(defaultControl);
+        } else if (!visible || !nodes.includes(active)) {
           engine.togglePlay();
-          break;
-        // Seek forward (→ or FastForward remote button)
-        case 'ArrowRight':
-        case 'MediaFastForward':
-          e.preventDefault();
-          e.stopPropagation();
-          engine.seekBy(10);
-          break;
-        // Seek back (← or Rewind remote button)
-        case 'ArrowLeft':
-        case 'MediaRewind':
-        case 'MediaTrackPrevious':
-          e.preventDefault();
-          e.stopPropagation();
-          engine.seekBy(-10);
-          break;
-        // Volume via remote D-pad up/down — stop propagation so global nav doesn't fire
-        case 'ArrowUp':
-          e.preventDefault();
-          e.stopPropagation();
-          engine.setVolume(Math.min(1, state.volume + 0.1));
-          break;
-        case 'ArrowDown':
-          e.preventDefault();
-          e.stopPropagation();
-          engine.setVolume(Math.max(0, state.volume - 0.1));
-          break;
-        case 'f':
-          engine.requestFullscreen();
-          break;
-        case 'm':
-          engine.toggleMute();
-          break;
-        // Back: standard Escape + Samsung Tizen Return (keyCode 10009)
-        case 'Escape':
-        case 'GoBack':
-        case 'BrowserBack':
-          e.preventDefault();
-          e.stopPropagation();
-          onBack();
-          break;
-        default:
-          // Samsung Tizen numeric keycodes (keyCode only, no key name)
-          if (e.keyCode === 415 || e.keyCode === 10252) { e.preventDefault(); e.stopPropagation(); engine.togglePlay(); }
-          else if (e.keyCode === 19) { e.preventDefault(); e.stopPropagation(); engine.togglePlay(); }
-          else if (e.keyCode === 412) { e.preventDefault(); e.stopPropagation(); engine.seekBy(-10); }
-          else if (e.keyCode === 417) { e.preventDefault(); e.stopPropagation(); engine.seekBy(10); }
-          else if (e.keyCode === 10009 || e.keyCode === 10182) { e.preventDefault(); e.stopPropagation(); onBack(); }
+          focusControl(defaultControl);
+        } else if (active.matches('button')) {
+          active.click();
+        } else if (active.matches('[role="slider"], input[type="range"]')) {
+          if (adjustmentRef.current === active) clearAdjustment();
+          else {
+            adjustmentRef.current = active;
+            active.dataset.sliderAdjusting = 'true';
+          }
+        }
+        return;
+      }
+      if (key === 'Back') {
+        if (adjustmentRef.current) { clearAdjustment(); return; }
+        if (menuOpen) wrap.querySelector<HTMLButtonElement>('button[aria-haspopup][aria-expanded="true"]')?.click();
+        else onBack();
+        return;
+      }
+      if (menuOpen && key === 'Toggle' && (e.key === ' ' || e.key === 'Spacebar')) {
+        if (nodes.includes(active) && active.matches('button')) active.click();
+        else focusControl(defaultControl);
+        return;
+      }
+      switch (key) {
+        case 'Toggle': engine.togglePlay(); break;
+        case 'Play': engine.play(); break;
+        case 'Pause': engine.pause(); break;
+        case 'Forward': engine.seekBy(10); break;
+        case 'Rewind': engine.seekBy(-10); break;
+        case 'Fullscreen': engine.requestFullscreen(); break;
+        case 'Mute': engine.toggleMute(); break;
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [engine, state.volume, onBack, ping, menuOpen]);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [engine, state.volume, state.muted, onBack, ping, menuOpen, visible, displayDuration, displayTime, onScrub]);
 
   const remaining = Math.max(0, displayDuration - displayTime);
   // Lock the button to Pause while loading/buffering (the player autoplays, so a Play icon
   // makes users press it and flicker play/pause). Pause signals "it's already going".
   const playing = !!loading || !state.paused || state.duration === 0 || state.waiting;
   return (
-    <div ref={wrapRef} className={visible ? styles.wrap : `${styles.wrap} ${styles.hidden}`} onPointerMove={ping}>
+    <div ref={wrapRef} className={visible ? styles.wrap : `${styles.wrap} ${styles.hidden}`} onPointerMove={ping} onBlur={(e) => { if (adjustmentRef.current === e.target) { adjustmentRef.current.removeAttribute('data-slider-adjusting'); adjustmentRef.current = null; } }}>
       <div className={styles.top}>
         <button className={styles.back} onClick={onBack}><ChevronLeft size={22} /> Back</button>
         <span className={styles.title}>{title}</span>
       </div>
       <div className={styles.center}>
         {loading && <div className={styles.spinner} aria-label="Loading" role="status" />}
-        <button className={styles.bigPlay} onClick={engine.togglePlay} aria-label={playing ? 'Pause' : 'Play'}>
+        <button data-player-primary className={styles.bigPlay} onClick={engine.togglePlay} aria-label={playing ? 'Pause' : 'Play'}>
           {playing ? <Pause size={40} fill="currentColor" strokeWidth={0} /> : <Play size={40} fill="currentColor" strokeWidth={0} />}
         </button>
       </div>

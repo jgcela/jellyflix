@@ -21,6 +21,7 @@
   <feature name="http://tizen.org/feature/screen.size.large" required="false" />
 
   <tizen:privilege name="http://tizen.org/privilege/internet" />
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice" />
   <tizen:privilege name="http://tizen.org/privilege/filesystem.read" />
 
   <!-- Allow the Jellyfin backend on the local network -->

@@ -20,28 +20,20 @@ export default function TrackMenu({
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
-  const toggle = () => { const n = !open; setOpen(n); onOpenChange(n); };
+  const toggle = () => { if (open) close(); else { setOpen(true); onOpenChange(true); } };
   const close = () => { setOpen(false); onOpenChange(false); toggleRef.current?.focus(); };
   const pickAudio = (index: number) => { onAudio(index); close(); };
   const pickSubtitle = (index: number | null) => { onSubtitle(index); close(); };
 
-  // Auto-focus first item in panel when it opens
+  // Focus the selected track when opening.
   useEffect(() => {
     if (open) {
-      const first = panelRef.current?.querySelector<HTMLElement>('button');
-      first?.focus();
+      const first = panelRef.current?.querySelector<HTMLElement>('button[aria-pressed="true"]') ?? panelRef.current?.querySelector<HTMLElement>('button');
+      first?.focus({ preventScroll: true });
+      first?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }
   }, [open]);
 
-  // Close on Escape / Samsung Return key
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' || e.keyCode === 10009) { e.preventDefault(); e.stopPropagation(); close(); }
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className={styles.wrap}>
