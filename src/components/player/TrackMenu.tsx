@@ -40,7 +40,7 @@ export default function TrackMenu({
       <button ref={toggleRef} onClick={toggle} aria-label="Audio and subtitles" aria-expanded={open} aria-haspopup="true"><Captions size={22} /></button>
       {open && (
         <div ref={panelRef} className={styles.panel} role="dialog" aria-label="Track selection">
-          <div className={styles.col}>
+          <div className={styles.col} data-track-column>
             <h3>Audio</h3>
             {audioTracks.map((t) => (
               <button key={t.index} aria-pressed={t.index === audioIndex} className={t.index === audioIndex ? styles.active : ''} onClick={() => pickAudio(t.index)}>
@@ -48,7 +48,7 @@ export default function TrackMenu({
               </button>
             ))}
           </div>
-          <div className={styles.col}>
+          <div className={styles.col} data-track-column>
             <h3>Subtitles</h3>
             <button aria-pressed={subtitleIndex == null} className={subtitleIndex == null ? styles.active : ''} onClick={() => pickSubtitle(null)}>
               <Mark on={subtitleIndex == null} />Off

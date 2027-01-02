@@ -1,5 +1,5 @@
 export type PlayerKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight' |
-  'OK' | 'Toggle' | 'Play' | 'Pause' | 'Rewind' | 'Forward' | 'Back' | 'Fullscreen' | 'Mute';
+  'OK' | 'Toggle' | 'Play' | 'Pause' | 'Rewind' | 'Forward' | 'Back' | 'Fullscreen';
 
 const codes: Record<number, PlayerKey> = {
   13: 'OK', 19: 'Pause', 32: 'Toggle',
@@ -17,48 +17,67 @@ const names: Record<string, PlayerKey> = {
   MediaPlay: 'Play', MediaPause: 'Pause', MediaPlayPause: 'Toggle',
   MediaFastForward: 'Forward', MediaRewind: 'Rewind',
   Escape: 'Back', Esc: 'Back', BrowserBack: 'Back', GoBack: 'Back', Back: 'Back', Return: 'Back',
-  f: 'Fullscreen', F: 'Fullscreen', m: 'Mute', M: 'Mute',
+  f: 'Fullscreen', F: 'Fullscreen',
 };
 
 export function playerKey(event: KeyboardEvent): PlayerKey | undefined {
   // Legacy TV browsers often emit Unidentified (or no key) with only a numeric code.
-  return names[event.key] ?? codes[event.keyCode] ??
-    ((!event.key || event.key === 'Unidentified') && (event.keyCode === 23 || event.keyCode === 66) ? 'OK' : undefined);
+  const code = event.keyCode || event.which;
+  const identifier = (event as KeyboardEvent & { keyIdentifier?: string }).keyIdentifier;
+  return names[event.key] ?? (identifier ? names[identifier] : undefined) ?? codes[code] ??
+    ((!event.key || event.key === 'Unidentified') && (code === 23 || code === 66) ? 'OK' : undefined);
 }
 
 export function isArrow(key: PlayerKey): key is Extract<PlayerKey, 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'> {
   return key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight';
 }
 
-export function focusableControls(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>('button:not(:disabled), [role="slider"], input[type="range"]:not(:disabled)'))
-    .filter(n => {
-      const r = n.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden';
-    });
+type Arrow = Extract<PlayerKey, 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'>;
+const controlSelector = 'button:not(:disabled), [role="slider"]';
+
+// Do not use bounding boxes for TV navigation: the progress bar spans the
+// screen and old TV engines do not reliably report geometry/focus.
+export function playerRows(root: HTMLElement): HTMLElement[][] {
+  return Array.from(root.querySelectorAll<HTMLElement>('[data-player-row]'))
+    .map(row => Array.from(row.querySelectorAll<HTMLElement>(controlSelector))
+      .filter(n => !n.closest('[role="dialog"]') && getComputedStyle(n).display !== 'none' && getComputedStyle(n).visibility !== 'hidden'))
+    .filter(row => row.length > 0);
 }
 
-export function directionalTarget(nodes: HTMLElement[], active: HTMLElement, key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'): HTMLElement | undefined {
-  const a = active.getBoundingClientRect();
-  const horizontal = key === 'ArrowLeft' || key === 'ArrowRight';
-  const sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
-  let best: HTMLElement | undefined;
-  let score = Infinity;
-  for (const n of nodes) {
-    if (n === active) continue;
-    const b = n.getBoundingClientRect();
-    const dx = b.left + b.width / 2 - a.left - a.width / 2;
-    const dy = b.top + b.height / 2 - a.top - a.height / 2;
-    const primary = (horizontal ? dx : dy) * sign;
-    const candidate = primary + Math.abs(horizontal ? dy : dx) * 3;
-    if (primary > 2 && candidate < score) { best = n; score = candidate; }
-  }
-  return best;
+export function trackColumns(dialog: HTMLElement): HTMLElement[][] {
+  return Array.from(dialog.querySelectorAll<HTMLElement>('[data-track-column]'))
+    .map(col => Array.from(col.querySelectorAll<HTMLElement>('button:not(:disabled)')))
+    .filter(col => col.length > 0);
+}
+
+export function rowTarget(rows: HTMLElement[][], active: HTMLElement, key: Arrow, lastBottom?: HTMLElement | null): HTMLElement {
+  const r = rows.findIndex(row => row.includes(active));
+  if (r < 0) return active;
+  const i = rows[r].indexOf(active);
+  if (key === 'ArrowLeft') return rows[r][Math.max(0, i - 1)];
+  if (key === 'ArrowRight') return rows[r][Math.min(rows[r].length - 1, i + 1)];
+  const next = rows[r + (key === 'ArrowUp' ? -1 : 1)];
+  if (!next) return active;
+  // Down from the progress bar always enters the bottom controls. Restore
+  // the last bottom button if possible, otherwise land on its first button.
+  return next.includes(lastBottom as HTMLElement) ? lastBottom! : next[Math.min(i, next.length - 1)];
+}
+
+export function trackTarget(columns: HTMLElement[][], active: HTMLElement, key: Arrow): HTMLElement {
+  const c = columns.findIndex(col => col.includes(active));
+  if (c < 0) return active;
+  const i = columns[c].indexOf(active);
+  if (key === 'ArrowUp') return columns[c][Math.max(0, i - 1)];
+  if (key === 'ArrowDown') return columns[c][Math.min(columns[c].length - 1, i + 1)];
+  const next = columns[c + (key === 'ArrowLeft' ? -1 : 1)];
+  return next ? next[Math.min(i, next.length - 1)] : active;
 }
 
 export function focusControl(node: HTMLElement | undefined) {
-  node?.focus({ preventScroll: true });
-  node?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  try { node?.focus({ preventScroll: true }); } catch { node?.focus(); }
+  if (node?.closest('[role="dialog"]')) {
+    try { node.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); } catch { /* older TV engine */ }
+  }
 }
 
 // Packaged Samsung TV apps must opt into non-mandatory playback keys.

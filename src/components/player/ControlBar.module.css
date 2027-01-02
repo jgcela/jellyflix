@@ -14,26 +14,23 @@
 .scrubRow { position: relative; }
 .buttons { display: flex; align-items: center; gap: 4px; margin: 0 -11px; }
 .buttons button { display: inline-flex; align-items: center; justify-content: center; }
-.buttons > button, .volumeGroup > button, .buttons [aria-haspopup] { min-width: 44px; min-height: 44px; border-radius: 50%; transition: background-color var(--fast) var(--ease); }
-.buttons > button:hover, .volumeGroup > button:hover, .buttons [aria-haspopup]:hover { background: rgba(255,255,255,.14); }
+.buttons > button, .buttons [aria-haspopup] { min-width: 44px; min-height: 44px; border-radius: 50%; transition: background-color var(--fast) var(--ease); }
+.buttons > button:hover, .buttons [aria-haspopup]:hover { background: rgba(255,255,255,.14); }
 .icon10 { position: relative; }
 .num { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -40%); font-size: 9px; font-weight: 700; line-height: 1; pointer-events: none; }
-.volumeGroup { display: flex; align-items: center; gap: 4px; }
-.volume { -webkit-appearance: none; appearance: none; width: 88px; height: 4px; border: 0; border-radius: 2px; background: var(--media-track); cursor: pointer; }
-.volume:focus-visible { outline-color: var(--media-text); }
-.volume::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--media-text); }
-.volume::-moz-range-thumb { width: 14px; height: 14px; border: none; border-radius: 50%; background: var(--media-text); }
 .spacer { flex: 1; }
 .time { margin-left: 8px; font-size: 14px; color: var(--media-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 700px) {
   .bottom { padding-left: 16px; padding-right: 16px; }
   .buttons { gap: 0; }
-  .volume { display: none; } /* phones have hardware volume keys */
   .time { margin-left: 4px; font-size: 13px; }
 }
 
 .wrap[data-remote-navigation="true"] button:focus,
-.wrap[data-remote-navigation="true"] [role="slider"]:focus,
-.wrap[data-remote-navigation="true"] input[type="range"]:focus { outline: 2px solid var(--media-text); outline-offset: 2px; }
+.wrap[data-remote-navigation="true"] [role="slider"]:focus { outline: 2px solid var(--media-text); outline-offset: 2px; }
 
 .wrap[data-remote-navigation="true"] [data-slider-adjusting="true"]:focus { outline-style: dashed; }
+/* Logical remote focus stays visible even on TVs that steal native focus. */
+.wrap [data-remote-focused="true"] { outline: 3px solid var(--media-text); outline-offset: 3px; }
+.wrap [data-remote-focused="true"][data-slider-adjusting="true"] { outline-style: dashed; }
+.remoteStatus { margin-left: auto; font-size: 12px; color: var(--media-muted); white-space: nowrap; }
