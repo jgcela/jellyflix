@@ -48,11 +48,11 @@ test('scrubber shows the resume position before the video has seeked (currentTim
   expect(slider).toHaveAttribute('aria-valuemax', '3600');
 });
 
-test('volume slider stays in the DOM (hover-reveal) and mute/fullscreen are reachable', () => {
+test('volume controls are absent and rewind/fullscreen are reachable', () => {
   const engine = makeEngine();
   render(<ControlBar engine={engine} title="X" onBack={() => {}} onScrub={() => {}} onHover={() => {}} menuOpen={false} extras={null} />);
-  expect(screen.getByRole('slider', { name: 'Volume' })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /mute/i })).toBeInTheDocument();
+  expect(screen.queryByRole('slider', { name: 'Volume' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /mute/i })).toBeNull();
   expect(screen.getByRole('button', { name: /fullscreen/i })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /rewind/i }));
   expect((engine as never as { seekBy: (n: number) => void }).seekBy).toHaveBeenCalledWith(-10);
@@ -63,17 +63,15 @@ test('remote D-pad navigates even without a TV user agent and does not change vo
   render(<ControlBar engine={engine} title="X" onBack={() => {}} onScrub={() => {}} onHover={() => {}} menuOpen={false} extras={null} />);
   const play = screen.getAllByRole('button', { name: 'Play' })[0];
   const seek = screen.getByRole('slider', { name: 'Seek' });
-  const volume = screen.getByRole('slider', { name: 'Volume' });
-  const rect = (x: number, y: number) => ({ x, y, left: x, right: x + 40, top: y, bottom: y + 40, width: 40, height: 40, toJSON: () => ({}) });
-  vi.spyOn(play, 'getBoundingClientRect').mockReturnValue(rect(100, 100));
-  vi.spyOn(seek, 'getBoundingClientRect').mockReturnValue(rect(100, 200));
-  vi.spyOn(volume, 'getBoundingClientRect').mockReturnValue(rect(100, 300));
+  const bottomPlay = screen.getAllByRole('button', { name: 'Play' })[1];
   play.focus();
   fireEvent.keyDown(play, { key: 'ArrowDown' });
   expect(seek).toHaveFocus();
   fireEvent.keyDown(seek, { key: 'ArrowDown' });
-  expect(volume).toHaveFocus();
-  fireEvent.keyDown(volume, { key: 'ArrowUp' });
+  expect(bottomPlay).toHaveFocus();
+  fireEvent.keyDown(bottomPlay, { key: 'ArrowRight' });
+  expect(screen.getByRole('button', { name: 'Rewind 10 seconds' })).toHaveFocus();
+  fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
   expect(seek).toHaveFocus();
   expect(engine.setVolume).not.toHaveBeenCalled();
 });
@@ -98,17 +96,14 @@ test('horizontal slider arrows adjust only their focused slider', () => {
   const onScrub = vi.fn();
   render(<ControlBar engine={engine} title="X" onBack={() => {}} onScrub={onScrub} onHover={() => {}} menuOpen={false} extras={null} />);
   const seek = screen.getByRole('slider', { name: 'Seek' });
-  const volume = screen.getByRole('slider', { name: 'Volume' });
-  for (const n of [seek, volume]) vi.spyOn(n, 'getBoundingClientRect').mockReturnValue({ width: 40, height: 40 } as DOMRect);
   seek.focus();
   fireEvent.keyDown(seek, { key: 'Enter' });
   fireEvent.keyDown(seek, { key: 'ArrowRight' });
   expect(onScrub).toHaveBeenCalledWith(20);
   expect(engine.seekBy).not.toHaveBeenCalled();
-  volume.focus();
-  fireEvent.keyDown(volume, { key: 'Enter' });
-  fireEvent.keyDown(volume, { key: 'ArrowLeft' });
-  expect(engine.setVolume).toHaveBeenCalledWith(0.95);
+  fireEvent.keyDown(seek, { key: 'ArrowDown' });
+  expect(screen.getAllByRole('button', { name: 'Play' })[1]).toHaveFocus();
+  expect(engine.setVolume).not.toHaveBeenCalled();
 });
 
 test('track dialog keeps arrow navigation inside, selects using OK and Back restores focus', () => {
@@ -121,16 +116,15 @@ test('track dialog keeps arrow navigation inside, selects using OK and Back rest
         subtitleTracks={[{ index: 3, label: 'Spanish subs', isDefault: false, isForced: false }]} audioIndex={1} subtitleIndex={3}
         onOpenChange={setMenuOpen} onAudio={onAudio} onSubtitle={onSubtitle} />} />;
   }
-  const rect = (x: number, y: number) => ({ x, y, left: x, right: x + 40, top: y, bottom: y + 40, width: 40, height: 40, toJSON: () => ({}) });
   render(<Player />);
   const toggle = screen.getByRole('button', { name: 'Audio and subtitles' });
-  fireEvent.click(toggle);
-  function setMenuRects() {
-    for (const [name, x, y] of [['English', 0, 0], ['Spanish', 0, 50], ['Off', 100, 0], ['Spanish subs', 100, 50]] as const) {
-      vi.spyOn(screen.getByRole('button', { name }), 'getBoundingClientRect').mockReturnValue(rect(x, y));
-    }
-  }
-  setMenuRects();
+  const seek = screen.getByRole('slider', { name: 'Seek' });
+  seek.focus();
+  fireEvent.keyDown(seek, { key: 'ArrowDown' });
+  expect(screen.getAllByRole('button', { name: 'Play' })[1]).toHaveFocus();
+  for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: 'ArrowRight' });
+  expect(toggle).toHaveFocus();
+  fireEvent.keyDown(toggle, { key: 'Enter' });
   const english = screen.getByRole('button', { name: 'English' });
   const spanish = screen.getByRole('button', { name: 'Spanish' });
   expect(english).toHaveFocus();
@@ -140,7 +134,6 @@ test('track dialog keeps arrow navigation inside, selects using OK and Back rest
   expect(onAudio).toHaveBeenCalledWith(2);
   expect(toggle).toHaveFocus();
   fireEvent.click(toggle);
-  setMenuRects();
   fireEvent.keyDown(screen.getByRole('button', { name: 'English' }), { key: 'ArrowRight' });
   expect(screen.getByRole('button', { name: 'Off' })).toHaveFocus();
   fireEvent.keyDown(screen.getByRole('button', { name: 'Off' }), { key: 'Enter' });
@@ -160,7 +153,7 @@ test('OK pauses or resumes when the controls are hidden', () => {
   try {
     const engine = makeEngine({ state: { paused: false, currentTime: 10, duration: 100, bufferedEnd: 20, volume: 1, muted: false, waiting: false, stallCount: 0, readyState: 4 } });
     render(<ControlBar engine={engine} title="X" onBack={() => {}} onScrub={() => {}} onHover={() => {}} menuOpen={false} extras={null} />);
-    const mute = screen.getByRole('button', { name: 'Mute' });
+    const mute = screen.getByRole('button', { name: 'Fullscreen' });
     vi.spyOn(mute, 'getBoundingClientRect').mockReturnValue({ width: 40, height: 40 } as DOMRect);
     mute.focus();
     act(() => vi.advanceTimersByTime(3100));
@@ -168,4 +161,24 @@ test('OK pauses or resumes when the controls are hidden', () => {
     expect(engine.togglePlay).toHaveBeenCalledTimes(1);
     expect(engine.toggleMute).not.toHaveBeenCalled();
   } finally { vi.useRealTimers(); }
+});
+
+test('a TV focus loss after selecting a control does not break the D-pad route', () => {
+  const engine = makeEngine();
+  const onAudio = vi.fn();
+  render(<ControlBar engine={engine} title="X" onBack={() => {}} onScrub={() => {}} onHover={() => {}} menuOpen={false}
+    extras={<button onClick={onAudio} aria-label="Audio and subtitles">Tracks</button>} />);
+  const seek = screen.getByRole('slider', { name: 'Seek' });
+  seek.focus();
+  fireEvent.keyDown(window, { key: 'Unidentified', keyCode: 40 });
+  // Model a TV whose native focus moved off the selected DOM element.
+  (document.activeElement as HTMLElement).blur();
+  for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: 'Unidentified', keyCode: 39 });
+  expect(screen.getByRole('button', { name: 'Audio and subtitles' })).toHaveAttribute('data-remote-focused', 'true');
+  (document.activeElement as HTMLElement).blur();
+  fireEvent.keyDown(window, { key: 'Unidentified', keyCode: 13 });
+  fireEvent.keyUp(window, { key: 'Unidentified', keyCode: 13 });
+  expect(onAudio).toHaveBeenCalledTimes(1);
+  expect(engine.setVolume).not.toHaveBeenCalled();
+  expect(screen.getByText(/TV r2/)).toBeInTheDocument();
 });
