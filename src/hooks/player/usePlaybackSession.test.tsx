@@ -183,3 +183,27 @@ test('turning subtitles Off after selecting an External subtitle does not renego
   expect(result.current.subtitleIndex).toBeUndefined();
   expect(fetchPlaybackInfo).toHaveBeenCalledTimes(callsBefore); // External off: still client-side, no renegotiation
 });
+
+test('track switch requests a server stream and the new position before selecting the track', async () => {
+  fetchPlaybackInfo.mockResolvedValue({ mediaSource: MS, playSessionId: 'ps' });
+  const { result } = renderHook(() => usePlaybackSession('ep1', () => 127));
+  await waitFor(() => expect(result.current.stream).not.toBeNull());
+  fetchPlaybackInfo.mockResolvedValue({ mediaSource: MS, playSessionId: 'ps-new' });
+  await act(async () => { await result.current.setAudioTrack(2); });
+  expect(fetchPlaybackInfo.mock.calls[fetchPlaybackInfo.mock.calls.length - 1]?.[3]).toMatchObject({ forceTrackStream: true, audioStreamIndex: 2, startTicks: 1270000000 });
+  expect(result.current.stream?.startSeconds).toBe(127);
+  expect(result.current.audioIndex).toBe(2);
+  expect(result.current.notice).toBeNull();
+});
+
+test('failed audio renegotiation leaves the actual selected track and previous stream intact', async () => {
+  fetchPlaybackInfo.mockResolvedValue({ mediaSource: MS, playSessionId: 'ps' });
+  const { result } = renderHook(() => usePlaybackSession('ep1', () => 50));
+  await waitFor(() => expect(result.current.stream).not.toBeNull());
+  const old = result.current.stream;
+  fetchPlaybackInfo.mockRejectedValueOnce(new Error('Track unavailable'));
+  await act(async () => { await result.current.setAudioTrack(2); });
+  expect(result.current.audioIndex).toBe(1);
+  expect(result.current.stream).toBe(old);
+  expect(result.current.notice).toBe('Track unavailable');
+});

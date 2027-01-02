@@ -13,6 +13,8 @@ export type NegotiateParams = {
   // identifies the media source; without it, it silently rebuilds the stream with the
   // default tracks (so audio/subtitle switching no-ops). Pass the current source's Id.
   mediaSourceId?: string;
+  // Static direct playback cannot select a non-default audio or burned subtitle.
+  forceTrackStream?: boolean;
 };
 
 /**
@@ -60,6 +62,10 @@ export async function fetchPlaybackInfo(
       SubtitleStreamIndex: params.subtitleStreamIndex,
       MediaSourceId: params.mediaSourceId,
       AutoOpenLiveStream: true,
+      ...(params.forceTrackStream ? {
+        EnableDirectPlay: false, EnableDirectStream: false, EnableTranscoding: true,
+        AllowVideoStreamCopy: true, AllowAudioStreamCopy: true,
+      } : {}),
     },
   });
   const mediaSource = data.MediaSources?.[0];
@@ -68,15 +74,31 @@ export async function fetchPlaybackInfo(
 }
 
 export function resolveStreamUrl(
-  serverUrl: string, token: string, itemId: string, ms: MediaSourceInfo, deviceId: string,
+  serverUrl: string, token: string, itemId: string, ms: MediaSourceInfo, deviceId: string, selection?: Pick<NegotiateParams, 'forceTrackStream' | 'audioStreamIndex' | 'subtitleStreamIndex'>,
 ): { url: string; isHls: boolean } {
-  if (ms.SupportsDirectStream || ms.SupportsDirectPlay) {
+  if (selection?.forceTrackStream) {
+    if (!ms.TranscodingUrl) throw new Error('Jellyfin did not provide a stream for the selected track.');
+    const [path, raw = ''] = ms.TranscodingUrl.split('?');
+    const q = new URLSearchParams(raw);
+    // Preserve Jellyfin's negotiated encoding parameters and session ID, but
+    // explicitly apply the requested stream indexes to the actual media URL.
+    const setIndex = (name: string, index?: number) => {
+      if (index === undefined) return;
+      Array.from(q.keys()).filter(k => k.toLowerCase() === name.toLowerCase()).forEach(k => q.delete(k));
+      q.set(name, String(index));
+    };
+    setIndex('AudioStreamIndex', selection.audioStreamIndex);
+    setIndex('SubtitleStreamIndex', selection.subtitleStreamIndex);
+    if (!Array.from(q.keys()).some(k => k.toLowerCase() === 'api_key')) q.set('api_key', token);
+    return { url: `${serverUrl}${path}?${q.toString()}`, isHls: ms.TranscodingSubProtocol === 'hls' || /\.m3u8$/i.test(path) };
+  }
+  if (ms.SupportsDirectPlay || (ms.SupportsDirectStream && !ms.TranscodingUrl)) {
     const container = (ms.Container ?? 'mp4').split(',')[0];
     const q = new URLSearchParams({ Static: 'true', mediaSourceId: ms.Id ?? itemId, deviceId, api_key: token });
     return { url: `${serverUrl}/Videos/${itemId}/stream.${container}?${q.toString()}`, isHls: false };
   }
   if (ms.TranscodingUrl) {
-    return { url: `${serverUrl}${ms.TranscodingUrl}`, isHls: ms.TranscodingSubProtocol === 'hls' };
+    return { url: `${serverUrl}${ms.TranscodingUrl}`, isHls: ms.TranscodingSubProtocol === 'hls' || /\.m3u8(?:\?|$)/i.test(ms.TranscodingUrl) };
   }
   throw new Error('No streamable URL for media source');
 }

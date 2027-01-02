@@ -136,3 +136,24 @@ test('stopEncoding swallows delete rejection', async () => {
   // Should not throw
   await expect(stopEncoding(api, 'dev', 'ps')).resolves.toBeUndefined();
 });
+
+test('explicit track selection requests server streaming with video copy allowed', async () => {
+  mockGetPostedPlaybackInfo.mockClear();
+  await fetchPlaybackInfo({} as never, 'u', 'itm', { forceTrackStream: true, audioStreamIndex: 2, mediaSourceId: 'm' });
+  expect(mockGetPostedPlaybackInfo.mock.calls[0][0].playbackInfoDto).toMatchObject({
+    EnableDirectPlay: false, EnableDirectStream: false, EnableTranscoding: true,
+    AllowVideoStreamCopy: true, AllowAudioStreamCopy: true, AudioStreamIndex: 2, MediaSourceId: 'm',
+  });
+});
+
+test('a switched audio track never falls back to the static original', () => {
+  const ms = { Id: 'm', SupportsDirectPlay: true, SupportsDirectStream: true, TranscodingUrl: '/Videos/i/master.m3u8?AudioStreamIndex=1&PlaySessionId=changed', TranscodingSubProtocol: 'hls' } as MediaSourceInfo;
+  const result = resolveStreamUrl('/jf', 'token', 'i', ms, 'device', { forceTrackStream: true, audioStreamIndex: 2, subtitleStreamIndex: -1 });
+  expect(result.isHls).toBe(true);
+  expect(result.url).toContain('master.m3u8');
+  expect(result.url).toContain('AudioStreamIndex=2');
+  expect(result.url).toContain('SubtitleStreamIndex=-1');
+  expect(result.url).toContain('PlaySessionId=changed');
+  expect(result.url).not.toContain('Static=true');
+  expect(() => resolveStreamUrl('/jf', 'token', 'i', { SupportsDirectPlay: true }, 'device', { forceTrackStream: true, audioStreamIndex: 2 })).toThrow();
+});

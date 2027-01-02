@@ -97,7 +97,6 @@ test('horizontal slider arrows adjust only their focused slider', () => {
   render(<ControlBar engine={engine} title="X" onBack={() => {}} onScrub={onScrub} onHover={() => {}} menuOpen={false} extras={null} />);
   const seek = screen.getByRole('slider', { name: 'Seek' });
   seek.focus();
-  fireEvent.keyDown(seek, { key: 'Enter' });
   fireEvent.keyDown(seek, { key: 'ArrowRight' });
   expect(onScrub).toHaveBeenCalledWith(20);
   expect(engine.seekBy).not.toHaveBeenCalled();
@@ -180,5 +179,5 @@ test('a TV focus loss after selecting a control does not break the D-pad route',
   fireEvent.keyUp(window, { key: 'Unidentified', keyCode: 13 });
   expect(onAudio).toHaveBeenCalledTimes(1);
   expect(engine.setVolume).not.toHaveBeenCalled();
-  expect(screen.getByText(/TV r2/)).toBeInTheDocument();
+  expect(screen.getByText(/TV r3/)).toBeInTheDocument();
 });

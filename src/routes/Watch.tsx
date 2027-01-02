@@ -34,7 +34,8 @@ export default function Watch() {
     getPosition: () => positionRef.current,
     bandwidth: session.bandwidth,
     currentBitrate: session.currentBitrate,
-    isTranscoding: session.isTranscoding,
+    isTranscoding: session.isTranscoding && !session.notice,
+    streamKey: session.playSessionId || undefined,
     onShift: (b) => { void session.renegotiate({ maxBitrate: b, position: baseRef.current + positionRef.current }); },
   });
 
